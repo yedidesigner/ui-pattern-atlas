@@ -35,10 +35,19 @@ const PLANNED = ROADMAP_PATTERN_TOPICS.flatMap((topic) =>
 ).findLast(({ entry }) => entry.priority !== "완료");
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+describe("home page", () => {
+  it("opens on the pattern game, with the catalog one nav step away", async () => {
+    renderAt("/");
+    expect(await screen.findByRole("heading", { level: 1, name: "패턴 게임" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "YEDI UI GAME" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "패턴 도감" })).toHaveAttribute("href", "/patterns");
+  });
+});
+
 describe("catalog page", () => {
   it("counts each roadmap item once and distinguishes ready demos", () => {
-    renderAt("/");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("UI 패턴 사전");
+    renderAt("/patterns");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("패턴 도감");
     expect(screen.getByRole("region", { name: /오버레이/ })).toBeInTheDocument();
     expect(getCardLinks()).toHaveLength(PATTERNS.length);
     expect(screen.getByRole("button", { name: "전체" })).toHaveAttribute("aria-pressed", "true");
@@ -54,7 +63,7 @@ describe("catalog page", () => {
   }, 15_000);
 
   it("shows each category's entry count and indexes the topics on the page", async () => {
-    renderAt("/");
+    renderAt("/patterns");
     const tabs = within(screen.getByRole("group", { name: "카테고리" }));
     const count = (name: string) => tabs.getByRole("button", { name }).lastChild?.textContent;
     expect(count("전체")).toBe("695");
@@ -95,7 +104,7 @@ describe("catalog page", () => {
   });
 
   it("filters cards as the user types and keeps the query in the URL", async () => {
-    const router = renderAt("/");
+    const router = renderAt("/patterns");
     await userEvent.type(screen.getByRole("searchbox", { name: "UI 패턴 검색" }), "모달");
     const results = screen.getByRole("region", { name: "검색 결과" });
     expect(within(results).getAllByRole("link")[0]).toHaveTextContent("모달 다이얼로그");
@@ -104,7 +113,7 @@ describe("catalog page", () => {
 
   it("keeps the topic menu when a suggestion is selected and filters without losing the query", async () => {
     const user = userEvent.setup();
-    const router = renderAt("/");
+    const router = renderAt("/patterns");
     await user.click(screen.getByRole("button", { name: "AI" }));
     const menu = within(screen.getByRole("navigation", { name: "주제 목차" }));
     const resultLinks = () =>
@@ -130,7 +139,7 @@ describe("catalog page", () => {
   }, 15_000);
 
   it("resets the active category to all when a suggestion is clicked", async () => {
-    const router = renderAt("/?category=components");
+    const router = renderAt("/patterns?category=components");
     await userEvent.click(screen.getByRole("button", { name: "UX 법칙" }));
     expect(screen.getByRole("searchbox")).toHaveValue("UX 법칙");
     expect(new URLSearchParams(router.state.location.search).get("category")).toBeNull();
@@ -142,7 +151,7 @@ describe("catalog page", () => {
   });
 
   it("shows domain demos when a domain suggestion chip is clicked", async () => {
-    renderAt("/");
+    renderAt("/patterns");
     await userEvent.click(screen.getByRole("button", { name: "어드민" }));
     expect(screen.getByRole("searchbox")).toHaveValue("어드민");
     const results = within(screen.getByRole("region", { name: "검색 결과" }));
@@ -153,18 +162,20 @@ describe("catalog page", () => {
   }, 15_000);
 
   it("shows a one-line alias match hint only when the query is hidden from card copy", () => {
-    renderAt("/?q=%ED%8B%80+%EA%B3%A0%EC%A0%95");
+    renderAt("/patterns?q=%ED%8B%80+%EA%B3%A0%EC%A0%95");
     const pinnedCard = screen.getByRole("link", { name: /열 고정/ });
     expect(pinnedCard).toHaveTextContent("일치");
     expect(pinnedCard).toHaveTextContent("틀 고정");
 
-    renderAt("/?q=%EC%97%B4+%EA%B3%A0%EC%A0%95");
+    renderAt("/patterns?q=%EC%97%B4+%EA%B3%A0%EC%A0%95");
     const directCard = screen.getAllByRole("link", { name: /열 고정/ }).at(-1)!;
     expect(directCard).not.toHaveTextContent("일치");
   });
 
   it("suggests close partial matches when a multi-word catalog search has zero exact hits", () => {
-    renderAt("/?q=%EB%8D%94%EB%B3%B4%EA%B8%B0+%EB%88%84%EB%A5%B4%EB%A9%B4+%EB%A1%9C%EB%94%A9");
+    renderAt(
+      "/patterns?q=%EB%8D%94%EB%B3%B4%EA%B8%B0+%EB%88%84%EB%A5%B4%EB%A9%B4+%EB%A1%9C%EB%94%A9",
+    );
     expect(screen.getByText("'더보기 누르면 로딩'에 맞는 패턴이 없어요")).toBeInTheDocument();
     const partial = within(screen.getByRole("region", { name: "일부 단어가 맞는 패턴" }));
     expect(partial.getByRole("link", { name: /더 보기 버튼/ })).toHaveAttribute(
@@ -178,7 +189,7 @@ describe("catalog page", () => {
     // React restores the stale value right after the input event, which breaks IME composition
     // ("알림" turns into "ㅇㅏㄹㄹㅣㅁ"). Dispatch outside act() so the transition stays pending.
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const router = renderAt("/");
+    const router = renderAt("/patterns");
     const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "UI 패턴 검색" });
     const setNativeValue = Object.getOwnPropertyDescriptor(
       HTMLInputElement.prototype,
@@ -198,9 +209,9 @@ describe("catalog page", () => {
   }, 15_000);
 
   it("syncs the search box when the URL changes from outside", async () => {
-    const router = renderAt("/?q=modal");
+    const router = renderAt("/patterns?q=modal");
     expect(screen.getByRole("searchbox")).toHaveValue("modal");
-    await act(() => router.navigate("/?q=toast"));
+    await act(() => router.navigate("/patterns?q=toast"));
     expect(screen.getByRole("searchbox")).toHaveValue("toast");
     await act(() => router.navigate(-1));
     expect(screen.getByRole("searchbox")).toHaveValue("modal");
@@ -234,7 +245,7 @@ describe("catalog page", () => {
     );
     try {
       const search = "?category=components&q=modal";
-      const router = renderAt(`/${search}`);
+      const router = renderAt(`/patterns${search}`);
       const jump = () => screen.queryByRole("button", { name: "UI 패턴 검색" });
       expect(jump()).not.toBeInTheDocument();
       act(() => reportVisibility?.(false));
@@ -251,7 +262,7 @@ describe("catalog page", () => {
   });
 
   it("focuses the search box with the / shortcut", async () => {
-    renderAt("/");
+    renderAt("/patterns");
     await userEvent.keyboard("/");
     expect(screen.getByRole("searchbox")).toHaveFocus();
     // Renders the whole catalog; it took 4-5 s on CI runners under coverage.
@@ -276,7 +287,7 @@ describe("catalog page", () => {
 
       try {
         const search = "?category=ui-comparison&q=UI";
-        const router = renderAt(`/${search}`);
+        const router = renderAt(`/patterns${search}`);
         scrollTo.mockClear();
         expect(screen.queryByRole("button", { name: "맨 위로" })).not.toBeInTheDocument();
 
@@ -302,7 +313,7 @@ describe("catalog page", () => {
   );
 
   it("keeps the side index on the flows tab, listing each flow", () => {
-    renderAt("/?category=flows");
+    renderAt("/patterns?category=flows");
     const index = within(screen.getByRole("navigation", { name: "흐름 목차" }));
     const links = index.getAllByRole("link");
     // Twelve flows, then the full topic index as on the other tabs.
@@ -314,7 +325,7 @@ describe("catalog page", () => {
   });
 
   it("keeps the flow index while searching the flows tab", () => {
-    renderAt("/?category=flows&q=%ED%98%B8%ED%85%94");
+    renderAt("/patterns?category=flows&q=%ED%98%B8%ED%85%94");
     expect(screen.queryByRole("navigation", { name: "주제 목차" })).not.toBeInTheDocument();
     const index = within(screen.getByRole("navigation", { name: "흐름 목차" }));
     expect(index.getAllByRole("link").map((link) => link.textContent)).toEqual([
@@ -324,7 +335,7 @@ describe("catalog page", () => {
   });
 
   it("keeps the topic scope of a bookmarked navigation category", () => {
-    renderAt("/?category=navigation");
+    renderAt("/patterns?category=navigation");
     expect(screen.getByRole("button", { name: "컴포넌트" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -339,7 +350,7 @@ describe("catalog page", () => {
 
   // Renders the whole catalog under six tabs; under coverage on CI it takes 3-5 s.
   it("shows seven category controls and switches between their topic groups", async () => {
-    const router = renderAt("/");
+    const router = renderAt("/patterns");
     const categories = within(screen.getByRole("group", { name: "카테고리" }));
     expect(
       categories.getAllByRole("button").map((button) => button.firstChild?.textContent),
@@ -422,7 +433,7 @@ describe("catalog page", () => {
   }, 15_000);
 
   it("shows an empty state and resets the search", async () => {
-    renderAt("/?q=zzzz");
+    renderAt("/patterns?q=zzzz");
     expect(screen.getByText("'zzzz'에 맞는 패턴이 없어요")).toBeInTheDocument();
     expect(
       screen.getByText("철자를 확인하거나 다른 이름·생김새로 찾아보세요."),
@@ -437,7 +448,7 @@ describe("catalog page", () => {
 
   it("lets a narrowed empty search widen to all patterns without retyping the query", async () => {
     const router = renderAt(
-      "/?category=ui-comparison&q=%ED%8C%8C%EC%9D%BC+%EC%97%85%EB%A1%9C%EB%93%9C",
+      "/patterns?category=ui-comparison&q=%ED%8C%8C%EC%9D%BC+%EC%97%85%EB%A1%9C%EB%93%9C",
     );
     expect(screen.getByText("'파일 업로드'에 맞는 패턴이 없어요")).toBeInTheDocument();
     expect(
@@ -454,14 +465,14 @@ describe("catalog page", () => {
   });
 
   it("names the narrowed topic when a topic search has no matches", () => {
-    renderAt("/?category=overlay&q=%ED%8C%8C%EC%9D%BC+%EC%97%85%EB%A1%9C%EB%93%9C");
+    renderAt("/patterns?category=overlay&q=%ED%8C%8C%EC%9D%BC+%EC%97%85%EB%A1%9C%EB%93%9C");
     expect(
       screen.getByText("오버레이에서 찾지 못했어요. 전체 범위에서 다시 찾아볼 수 있어요."),
     ).toBeInTheDocument();
   });
 
   it("ignores an unknown category in the URL", () => {
-    renderAt("/?category=unknown");
+    renderAt("/patterns?category=unknown");
     expect(screen.getByRole("button", { name: /전체/ })).toHaveAttribute("aria-pressed", "true");
   }, 15_000);
 });
@@ -483,7 +494,7 @@ describe("small-screen header", () => {
       },
     );
     try {
-      renderAt("/?category=navigation");
+      renderAt("/patterns?category=navigation");
       const bar = screen.getByRole("navigation", { name: "둘러보기" });
       const height = vi.spyOn(bar, "offsetHeight", "get");
       for (const pixels of [114, 66]) {
@@ -511,7 +522,7 @@ describe("small-screen header", () => {
     }
 
     try {
-      renderAt("/?q=toast");
+      renderAt("/patterns?q=toast");
       const layout = screen.getByRole("banner").parentElement;
       expect(layout).toHaveAttribute("data-header-hidden", "false");
       scrollTo(400);
@@ -534,7 +545,7 @@ describe("small-screen header", () => {
   });
 
   it("offers the theme and a compact language menu on the catalog", async () => {
-    renderAt("/");
+    renderAt("/patterns");
     const user = userEvent.setup();
     const banner = within(screen.getByRole("banner"));
     expect(banner.queryByRole("link", { name: "뒤로" })).not.toBeInTheDocument();
@@ -545,15 +556,18 @@ describe("small-screen header", () => {
     const menus = banner.getAllByRole("list", { name: "언어" });
     expect(within(menus.at(-1)!).getByRole("link", { name: "English" })).toHaveAttribute(
       "href",
-      "/en/",
+      "/en/patterns",
     );
     await user.keyboard("{Escape}");
     expect(language).toHaveAttribute("aria-expanded", "false");
     const headerGithubLink = banner.getByRole("link", { name: "GitHub" });
-    expect(headerGithubLink).toHaveAttribute("href", "https://github.com/ydj515/ui-pattern-atlas");
+    expect(headerGithubLink).toHaveAttribute(
+      "href",
+      "https://github.com/yedidesigner/ui-pattern-atlas",
+    );
     expect(
-      within(screen.getByRole("contentinfo")).getByRole("link", { name: "GitHub" }),
-    ).toHaveAttribute("href", "https://github.com/ydj515/ui-pattern-atlas/issues");
+      within(screen.getByRole("contentinfo")).getByRole("link", { name: "UI Pattern Atlas" }),
+    ).toHaveAttribute("href", "https://github.com/ydj515/ui-pattern-atlas");
     // Renders the whole catalog; it took 4-5 s on CI runners under coverage.
   }, 15_000);
 
@@ -572,17 +586,17 @@ describe("small-screen header", () => {
   });
 
   it("goes back to the results a pattern page was opened from", async () => {
-    const router = renderAt("/?q=toast");
+    const router = renderAt("/patterns?q=toast");
     await userEvent.click(screen.getAllByRole("link", { name: /토스트/ })[0] as HTMLElement);
     await userEvent.click(siteHeader().getByRole("link", { name: "뒤로" }));
-    expect(router.state.location.pathname).toBe("/");
+    expect(router.state.location.pathname).toBe("/patterns");
     expect(router.state.location.search).toBe("?q=toast");
   });
 });
 
 describe("mobile header navigation", () => {
   it("opens and closes with Escape or an outside click and navigates to the selected page", async () => {
-    const router = renderAt("/");
+    const router = renderAt("/patterns");
     const user = userEvent.setup();
     const menuButton = screen.getByRole("button", { name: "메뉴" });
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
@@ -594,6 +608,7 @@ describe("mobile header navigation", () => {
     const menu = within(navigation);
     expect(menu.getAllByRole("link")).toEqual([
       menu.getByRole("link", { name: "패턴 게임" }),
+      menu.getByRole("link", { name: "패턴 도감" }),
       menu.getByRole("link", { name: "전체 주제 보기" }),
       menu.getByRole("link", { name: "GitHub" }),
     ]);
@@ -618,7 +633,7 @@ describe("mobile header navigation", () => {
   }, 15_000);
 
   it("keeps the search query when switching categories in the catalog bar", async () => {
-    const router = renderAt("/?category=input&q=toggle");
+    const router = renderAt("/patterns?category=input&q=toggle");
     const categories = within(screen.getByRole("group", { name: "카테고리" }));
     expect(categories.getByRole("button", { name: "컴포넌트" })).toHaveAttribute(
       "aria-pressed",
@@ -634,7 +649,7 @@ describe("header search (⌘K)", () => {
     "opens the palette in place on the catalog with %s+K",
     async (modifier) => {
       const search = "?q=toast&category=components";
-      const router = renderAt(`/${search}`);
+      const router = renderAt(`/patterns${search}`);
       const catalogInput = screen.getByRole("searchbox");
       expect(screen.queryByRole("button", { name: /패턴 검색/ })).not.toBeInTheDocument();
       const scrollTo = vi.spyOn(window, "scrollTo");
@@ -725,7 +740,7 @@ describe("roadmap and comparison", () => {
     "shows planned hits beside catalog search and opens the matching roadmap topic",
     async () => {
       const { topic, entry } = PLANNED!;
-      const router = renderAt(`/?q=${encodeURIComponent(entry.name)}`);
+      const router = renderAt(`/patterns?q=${encodeURIComponent(entry.name)}`);
       const result = screen.getAllByRole("link", {
         name: new RegExp(`${entry.nameKo} ${escapeRegExp(entry.name)}`),
       })[0]!;
@@ -742,7 +757,7 @@ describe("roadmap and comparison", () => {
   );
 
   it("filters the full comparison topic from the catalog and opens a ready comparison", async () => {
-    const router = renderAt("/");
+    const router = renderAt("/patterns");
     await userEvent.click(screen.getByRole("button", { name: "헷갈리는 UI" }));
     expect(router.state.location.search).toBe("?category=ui-comparison");
     expect(screen.getByRole("status")).toHaveTextContent("65개 항목 · 데모 65개");
@@ -756,7 +771,7 @@ describe("roadmap and comparison", () => {
     const router = renderAt("/roadmap");
     const breadcrumb = within(screen.getByRole("navigation", { name: "현재 위치" }));
     expect(breadcrumb.getAllByRole("link")).toHaveLength(1);
-    expect(breadcrumb.getByRole("link", { name: "전체" })).toHaveAttribute("href", "/");
+    expect(breadcrumb.getByRole("link", { name: "전체" })).toHaveAttribute("href", "/patterns");
     expect(breadcrumb.getByText("전체 주제")).toHaveAttribute("aria-current", "page");
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "주제" }), "gesture");
     expect(router.state.location.search).toBe("?category=gesture");
@@ -766,7 +781,7 @@ describe("roadmap and comparison", () => {
   });
 
   it("keeps comparison thumbnail cards when searching within comparisons", async () => {
-    renderAt("/?category=ui-comparison&q=토스트");
+    renderAt("/patterns?category=ui-comparison&q=토스트");
     const cards = within(screen.getByRole("list", { name: "비교 가이드" }));
     expect(cards.getByRole("link", { name: /토스트 \/ 스낵바/ })).toHaveAttribute(
       "href",
@@ -776,7 +791,7 @@ describe("roadmap and comparison", () => {
   });
 
   it("lists a single-topic tab once in the topic navigation while searching", () => {
-    renderAt("/?category=ui-comparison&q=토스트");
+    renderAt("/patterns?category=ui-comparison&q=토스트");
     const index = within(screen.getByRole("navigation", { name: "주제 목차" }));
     expect(index.getAllByRole("link", { name: /헷갈리는 UI/ })).toHaveLength(1);
     expect(index.queryByRole("link", { name: /^전체 \d/ })).not.toBeInTheDocument();
@@ -799,7 +814,7 @@ describe("roadmap and comparison", () => {
   });
 
   it("finds a comparison by both terms and opens its paired demos", async () => {
-    const router = renderAt("/");
+    const router = renderAt("/patterns");
     await userEvent.click(screen.getByRole("button", { name: "헷갈리는 UI" }));
     await userEvent.click(screen.getByRole("link", { name: "비교 가이드 목차" }));
     await userEvent.type(screen.getByRole("searchbox", { name: "비교쌍 검색" }), "toast snackbar");
@@ -882,10 +897,10 @@ describe("roadmap and comparison", () => {
   });
 
   it("keeps legacy category links working and hides the code navigator for concepts", async () => {
-    const router = renderAt("/?category=status");
+    const router = renderAt("/patterns?category=status");
     const links = getCardLinks().map((link) => link.getAttribute("href"));
     expect(links).toEqual(expect.arrayContaining(["/patterns/skeleton", "/patterns/empty-state"]));
-    await act(() => router.navigate("/?category=input"));
+    await act(() => router.navigate("/patterns?category=input"));
     expect(screen.getByRole("button", { name: "컴포넌트" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -899,7 +914,7 @@ describe("roadmap and comparison", () => {
 
 describe("pattern detail page", () => {
   it("opens from a card and returns to the same search", async () => {
-    const router = renderAt("/?category=components&q=toast");
+    const router = renderAt("/patterns?category=components&q=toast");
     await userEvent.click(screen.getAllByRole("link", { name: /토스트/ })[0] as HTMLElement);
     expect(router.state.location.pathname).toBe("/patterns/toast");
     expect(screen.getByRole("heading", { level: 1, name: "토스트 Toast" })).toBeInTheDocument();
@@ -907,14 +922,14 @@ describe("pattern detail page", () => {
     const breadcrumb = within(screen.getByRole("navigation", { name: "현재 위치" }));
     expect(breadcrumb.getByRole("link", { name: "알림과 피드백" })).toHaveAttribute(
       "href",
-      "/?category=feedback",
+      "/patterns?category=feedback",
     );
     expect(breadcrumb.getByText("토스트")).toHaveAttribute("aria-current", "page");
     expect(breadcrumb.getByRole("link", { name: "컴포넌트" })).toHaveAttribute(
       "href",
-      "/?category=components",
+      "/patterns?category=components",
     );
-    expect(breadcrumb.getByRole("link", { name: "전체" })).toHaveAttribute("href", "/");
+    expect(breadcrumb.getByRole("link", { name: "전체" })).toHaveAttribute("href", "/patterns");
     await userEvent.click(screen.getByRole("link", { name: "탐색 결과로 돌아가기" }));
     expect(router.state.location.search).toBe("?category=components&q=toast");
   });

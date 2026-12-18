@@ -48,7 +48,7 @@ function TopicIndex({ initialQuery }: { readonly initialQuery: string }) {
 
   return (
     <div className="mx-auto max-w-page px-4 pt-8 pb-24 sm:px-6">
-      <title>{`${messages.roadmap.title} · UI Pattern Atlas`}</title>
+      <title>{`${messages.roadmap.title} · YEDI UI GAME`}</title>
       <CatalogBreadcrumb
         parents={selectedTopic ? [{ label: messages.roadmap.title, to: "/roadmap" }] : []}
         current={selectedTopic ? topicName(selectedTopic, locale) : messages.roadmap.title}

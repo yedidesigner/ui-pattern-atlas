@@ -1740,11 +1740,11 @@ const ko = {
     },
   },
   site: {
-    name: "UI 패턴 사전",
+    name: "패턴 도감",
     skipToContent: "본문으로 건너뛰기",
     footer: {
-      before: "UI Pattern Atlas는 오픈소스입니다. 빠진 패턴이나 고칠 점은 ",
-      after: "에 남겨 주세요.",
+      before: "패턴 데이터와 프리뷰는 ",
+      after: " (MIT License)를 기반으로 합니다.",
     },
     language: "언어",
   },
@@ -1759,6 +1759,7 @@ const ko = {
     backToTop: "맨 위로",
     back: "뒤로",
     game: "패턴 게임",
+    patterns: "패턴 도감",
   },
   sections: {
     all: "전체",
@@ -3764,11 +3765,11 @@ const en: Messages = {
     },
   },
   site: {
-    name: "UI pattern dictionary",
+    name: "Pattern library",
     skipToContent: "Skip to content",
     footer: {
-      before: "UI Pattern Atlas is open source. Report a missing pattern or suggest a fix on ",
-      after: ".",
+      before: "Pattern data and previews are based on ",
+      after: " (MIT License).",
     },
     language: "Language",
   },
@@ -3783,6 +3784,7 @@ const en: Messages = {
     backToTop: "Back to top",
     back: "Back",
     game: "Pattern game",
+    patterns: "Pattern library",
   },
   sections: {
     all: "All",

@@ -69,7 +69,7 @@ function ComparisonIndex() {
 
   return (
     <div className="mx-auto max-w-page px-4 pt-8 pb-24 sm:px-6">
-      <title>{`${messages.comparison.title} · UI Pattern Atlas`}</title>
+      <title>{`${messages.comparison.title} · YEDI UI GAME`}</title>
       <CatalogBreadcrumb
         parents={[{ label: messages.comparison.title, to: catalogCategoryHref("ui-comparison") }]}
         current={messages.comparison.index}
@@ -334,7 +334,7 @@ function ComparisonDetail({ slug }: { readonly slug: string }) {
   const breakdown = korean && comparisonBreakdown(slug, korean, locale);
   return (
     <div className="mx-auto max-w-page px-4 pt-8 pb-24 sm:px-6">
-      <title>{`${title} · UI Pattern Atlas`}</title>
+      <title>{`${title} · YEDI UI GAME`}</title>
       <CatalogBreadcrumb
         parents={[{ label: messages.comparison.title, to: catalogCategoryHref("ui-comparison") }]}
         current={title}

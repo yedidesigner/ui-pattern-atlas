@@ -383,7 +383,7 @@ export function CatalogPage() {
 
   return (
     <div className="mx-auto max-w-page px-4 pb-24 sm:px-6">
-      <title>{`UI Pattern Atlas · ${messages.site.name}`}</title>
+      <title>{`${messages.site.name} · YEDI UI GAME`}</title>
       <section className="pt-8 pb-6 sm:pt-12 sm:pb-9">
         {/* The search box is the page's first visible element; the title stays for screen
             readers and search engines. */}

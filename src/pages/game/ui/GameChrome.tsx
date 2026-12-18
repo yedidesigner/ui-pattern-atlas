@@ -14,7 +14,7 @@ export function GamePageShell({
 }) {
   return (
     <div className="mx-auto max-w-page px-4 pt-8 pb-24 sm:px-6">
-      <title>{`${title} · UI Pattern Atlas`}</title>
+      <title>{`${title} · YEDI UI GAME`}</title>
       {children}
     </div>
   );

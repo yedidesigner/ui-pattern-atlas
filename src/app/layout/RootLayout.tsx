@@ -15,15 +15,15 @@ import { navLinkClassName, textLinkClassName } from "@/shared/ui/primitives/text
 import { MobileNavigation } from "@/app/layout/MobileNavigation";
 import { canonicalUrl } from "@/app/sitemap";
 
-const REPOSITORY_URL = "https://github.com/ydj515/ui-pattern-atlas";
-const ISSUES_URL = `${REPOSITORY_URL}/issues`;
+const REPOSITORY_URL = "https://github.com/yedidesigner/ui-pattern-atlas";
+const UPSTREAM_URL = "https://github.com/ydj515/ui-pattern-atlas";
 
 /** Where the small-screen back button on a detail page goes: the results it came from, or its topic. */
 function backHref(state: unknown, category: string): string {
   const returnSearch =
     state && typeof state === "object" && "returnSearch" in state ? state.returnSearch : undefined;
   return typeof returnSearch === "string" && returnSearch.startsWith("?")
-    ? `/${returnSearch}`
+    ? `/patterns${returnSearch}`
     : catalogCategoryHref(category);
 }
 
@@ -77,7 +77,7 @@ export function RootLayout() {
   const messages = useMessages();
   // The catalog has its own search field, so it only needs the palette shortcut.
   const { pathname, state } = useLocation();
-  const isCatalog = pathname === "/";
+  const isCatalog = pathname === "/patterns";
   // On small screens a pattern page adds a back button and shortens the name to fit.
   const patternMatch = useMatch("/patterns/:slug");
   const conceptMatch = useMatch("/concepts/:slug");
@@ -117,35 +117,28 @@ export function RootLayout() {
                 aria-hidden="true"
                 className="size-6 shrink-0 -translate-y-px"
               >
-                {/* A pattern card with the site's highlighter showing behind it. */}
-                <rect x="14" y="17" width="44" height="38" rx="8" className="fill-marker" />
+                {/* A play card: the game mark, with the accent showing behind it. */}
+                <rect x="14" y="17" width="44" height="38" rx="10" className="fill-marker" />
                 <rect
                   x="6"
                   y="11"
                   width="44"
                   height="38"
-                  rx="8"
+                  rx="10"
                   className="fill-paper stroke-ink"
                   strokeWidth="4"
                 />
-                <rect x="13" y="21" width="26" height="5" rx="2.5" className="fill-ink" />
-                <rect
-                  x="13"
-                  y="32"
-                  width="18"
-                  height="5"
-                  rx="2.5"
-                  className="fill-ink"
-                  opacity="0.35"
-                />
+                <path d="M24 21.5v17l14-8.5Z" className="fill-marker" />
+                <circle cx="43" cy="24" r="2.6" className="fill-ink" opacity="0.35" />
+                <circle cx="43" cy="36" r="2.6" className="fill-ink" opacity="0.35" />
               </svg>
               {detail ? (
                 <>
-                  <span className="max-sm:hidden">UI Pattern Atlas</span>
-                  <span className="sm:hidden">Atlas</span>
+                  <span className="max-sm:hidden">YEDI UI GAME</span>
+                  <span className="sm:hidden">YEDI</span>
                 </>
               ) : (
-                "UI Pattern Atlas"
+                "YEDI UI GAME"
               )}
             </Link>
           </div>
@@ -155,6 +148,12 @@ export function RootLayout() {
               className={`max-sm:hidden rounded-control px-2 py-1 text-caption aria-[current]:bg-marker aria-[current]:font-medium aria-[current]:text-marker-ink ${navLinkClassName}`}
             >
               {messages.nav.game}
+            </NavLink>
+            <NavLink
+              to="/patterns"
+              className={`max-sm:hidden rounded-control px-2 py-1 text-caption aria-[current]:bg-marker aria-[current]:font-medium aria-[current]:text-marker-ink ${navLinkClassName}`}
+            >
+              {messages.nav.patterns}
             </NavLink>
             <PatternCommandPalette showTrigger={!isCatalog} />
             <a
@@ -200,8 +199,8 @@ export function RootLayout() {
         {/* On small screens the floating back-to-top button sits over the right edge. */}
         <p className="mx-auto max-w-page py-8 pr-18 pl-4 text-caption text-graphite sm:px-6">
           {messages.site.footer.before}
-          <a href={ISSUES_URL} className={textLinkClassName}>
-            GitHub
+          <a href={UPSTREAM_URL} target="_blank" rel="noreferrer" className={textLinkClassName}>
+            UI Pattern Atlas
           </a>
           {messages.site.footer.after}
         </p>

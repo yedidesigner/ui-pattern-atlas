@@ -86,6 +86,10 @@ export function MobileNavigation({
           {messages.nav.game}
           <span aria-hidden="true">›</span>
         </NavLink>
+        <NavLink to="/patterns" className={linkClassName} onClick={closeAndFocus}>
+          {messages.nav.patterns}
+          <span aria-hidden="true">›</span>
+        </NavLink>
         <NavLink to="/roadmap" end className={linkClassName} onClick={closeAndFocus}>
           {messages.nav.allTopics}
           <span aria-hidden="true">›</span>

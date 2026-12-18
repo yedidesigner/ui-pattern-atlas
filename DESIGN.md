@@ -1,8 +1,10 @@
 # Design System
 
-UI Pattern Atlas is a dictionary of UI patterns. The site looks like one: ink on white
-paper, plain sans headwords, and a single highlighter colour that marks what you selected or
-searched for. The patterns themselves are the colourful part; the chrome stays quiet.
+YEDI UI GAME is a game for learning UI patterns, built on the UI Pattern Atlas catalog
+(MIT License; see the footer attribution). The chrome looks like a calm arcade: deep navy
+ink on a pale lavender field, plain sans headwords, and a single violet accent that marks
+what you selected, searched for, or learned. The patterns themselves stay colourful; the
+chrome stays quiet around them.
 
 Tokens live in [`src/app/styles/global.css`](src/app/styles/global.css) (`@theme`). Use the
 token names below in class names, never raw values. `src/app/styles/designTokens.test.ts`
@@ -20,37 +22,37 @@ sun/moon toggle in the header; the choice is stored per browser and applied to `
 paint (inline script in `index.html`). Only colour values change between themes, never class
 names. Use the `dark:` variant only when a role genuinely needs a different utility.
 
-| Token            | Light                   | Dark      | Role                                                              |
-| ---------------- | ----------------------- | --------- | ----------------------------------------------------------------- |
-| `paper`          | `#ffffff`               | `#141517` | Page background, text on `ink`                                    |
-| `ink`            | `#1d1f23`               | `#e8e9eb` | Primary text, primary button, focus outline                       |
-| `graphite`       | `#5f6670`               | `#a2a8b1` | Secondary text, meta, inactive navigation (≥ 5.9:1)               |
-| `subtle`         | `#8b919a`               | `#6f757e` | Placeholders and disabled text only                               |
-| `rule`           | `#e3e5e8`               | `#2a2d31` | Dividers and section rules                                        |
-| `rule-strong`    | `#c4c9d0`               | `#43474e` | Input borders, resting link underline                             |
-| `field`          | `#f1f2f4`               | `#1d1f22` | Card thumbnail surfaces, selected tabs                            |
-| `field-hover`    | `#e8eaed`               | `#25282c` | `field` under the pointer                                         |
-| `marker`         | `#ffe45c`               | same      | Highlighter: selected category, search matches, current topic dot |
-| `marker-ink`     | `#1d1f23`               | same      | Text on `marker`                                                  |
-| `positive`       | `#047857`               | `#34d399` | "When to use" marks                                               |
-| `negative`       | `#be123c`               | `#fb7185` | "When not to use" marks                                           |
-| `canvas`         | `#f1f2f4`               | `#dfe2e6` | Live demo stage. Stays light: demos are light-only UIs            |
-| `canvas-raised`  | `#ffffff`               | `#f5f6f7` | Hover on `canvas`                                                 |
-| `canvas-ink`     | `#1d1f23`               | same      | Text on `canvas`                                                  |
-| `canvas-muted`   | `#5f6670`               | same      | Secondary text on `canvas`                                        |
-| `canvas-danger`  | `#c4202b`               | same      | Errors and destructive actions in demo services                   |
-| `canvas-success` | `#157038`               | same      | Met rules and finished steps in demo services                     |
-| `canvas-warning` | `#b54708`               | same      | Low stock and other cautions in demo services                     |
-| `canvas-bank`    | `#2b63e0`               | same      | Brand colour of the bank in the money demo: main button, choices  |
-| `canvas-market`  | `#c4480c`               | same      | Brand colour of the second-hand market demo: main button          |
-| `canvas-office`  | `#0b7a5a`               | same      | Brand colour of the coworking demo: links, focused fields         |
-| `canvas-music`   | `#6b3fd4`               | same      | Brand colour of the music demo: covers, next song                 |
-| `canvas-budget`  | `#0e6f8a`               | same      | Brand colour of the budget app demo: add button, progress         |
-| `scrim`          | `rgb(0 0 0 / .45)`      | same      | Backdrop behind modal UI (search palette)                         |
-| `code-bg`        | `#1e1e1e`               | same      | Code block surface (VS Code Dark+)                                |
-| `code-fg`        | `#d4d4d4`               | same      | Plain code and code toolbar text                                  |
-| `code-muted`     | `#8b8b8b`               | same      | Secondary code toolbar text                                       |
-| `code-rule`      | `rgb(255 255 255 / .1)` | same      | Dividers and borders on `code-bg`                                 |
+| Token            | Light                   | Dark      | Role                                                                |
+| ---------------- | ----------------------- | --------- | ------------------------------------------------------------------- |
+| `paper`          | `#f4f6ff`               | `#101226` | Page background, text on `ink`                                      |
+| `ink`            | `#1b1e3b`               | `#eceeff` | Primary text, primary button, focus outline                         |
+| `graphite`       | `#4f5680`               | `#aab0d8` | Secondary text, meta, inactive navigation (≥ 5.9:1)                 |
+| `subtle`         | `#838bb3`               | `#7d84ad` | Placeholders and disabled text only                                 |
+| `rule`           | `#dde1f5`               | `#262a4d` | Dividers and section rules                                          |
+| `rule-strong`    | `#aeb6e0`               | `#454b7d` | Input borders, resting link underline                               |
+| `field`          | `#e7eaff`               | `#1a1d3d` | Card thumbnail surfaces, selected tabs                              |
+| `field-hover`    | `#d9deff`               | `#242852` | `field` under the pointer                                           |
+| `marker`         | `#6d4aff`               | same      | Accent: selected category, search matches, learned badges, progress |
+| `marker-ink`     | `#ffffff`               | same      | Text on `marker`                                                    |
+| `positive`       | `#047857`               | `#34d399` | "When to use" marks                                                 |
+| `negative`       | `#be123c`               | `#fb7185` | "When not to use" marks                                             |
+| `canvas`         | `#f1f2f4`               | `#dfe2e6` | Live demo stage. Stays light: demos are light-only UIs              |
+| `canvas-raised`  | `#ffffff`               | `#f5f6f7` | Hover on `canvas`                                                   |
+| `canvas-ink`     | `#1d1f23`               | same      | Text on `canvas`                                                    |
+| `canvas-muted`   | `#5f6670`               | same      | Secondary text on `canvas`                                          |
+| `canvas-danger`  | `#c4202b`               | same      | Errors and destructive actions in demo services                     |
+| `canvas-success` | `#157038`               | same      | Met rules and finished steps in demo services                       |
+| `canvas-warning` | `#b54708`               | same      | Low stock and other cautions in demo services                       |
+| `canvas-bank`    | `#2b63e0`               | same      | Brand colour of the bank in the money demo: main button, choices    |
+| `canvas-market`  | `#c4480c`               | same      | Brand colour of the second-hand market demo: main button            |
+| `canvas-office`  | `#0b7a5a`               | same      | Brand colour of the coworking demo: links, focused fields           |
+| `canvas-music`   | `#6b3fd4`               | same      | Brand colour of the music demo: covers, next song                   |
+| `canvas-budget`  | `#0e6f8a`               | same      | Brand colour of the budget app demo: add button, progress           |
+| `scrim`          | `rgb(0 0 0 / .45)`      | same      | Backdrop behind modal UI (search palette)                           |
+| `code-bg`        | `#1e1e1e`               | same      | Code block surface (VS Code Dark+)                                  |
+| `code-fg`        | `#d4d4d4`               | same      | Plain code and code toolbar text                                    |
+| `code-muted`     | `#8b8b8b`               | same      | Secondary code toolbar text                                         |
+| `code-rule`      | `rgb(255 255 255 / .1)` | same      | Dividers and borders on `code-bg`                                   |
 
 Syntax colours come from the shiki Dark+ theme and are not tokens. The copy-paste
 components and thumbnails are light-only samples; they keep their own palette in both themes.
@@ -105,10 +107,10 @@ text lines up with the preview and code blocks beside it.
 
 | Token             | Value | Use                               |
 | ----------------- | ----- | --------------------------------- |
-| `rounded-tag`     | 3px   | Highlighter marks, keyboard hints |
-| `rounded-control` | 6px   | Buttons                           |
-| `rounded-input`   | 10px  | Search input                      |
-| `rounded-surface` | 12px  | Preview fields, code blocks       |
+| `rounded-tag`     | 6px   | Highlighter marks, keyboard hints |
+| `rounded-control` | 10px  | Buttons                           |
+| `rounded-input`   | 14px  | Search input                      |
+| `rounded-surface` | 16px  | Preview fields, code blocks       |
 | `shadow-overlay`  | soft  | Floating UI only (skip link)      |
 
 No shadows on cards or sections; hierarchy comes from rules, surfaces and type. Cards are
@@ -127,7 +129,7 @@ Shared chrome primitives live in `src/shared/ui/primitives/`.
   **Navigation links** (`navLinkClassName`): graphite, ink on hover, no underline.
 - **Catalog navigation**: a sticky row of category tabs (All, Components, Screen patterns,
   UX psychology, Design styles, UI comparisons), each with its entry count in `micro` after the
-  name. Only the selected tab has a `marker` background. While browsing, a topic index sits in
+  name. Only the selected tab has a `marker` background (with `marker-ink` text). While browsing, a topic index sits in
   a left column on wide screens: every topic on the page with its count, the current one on a
   `field` background with a `marker` dot, and the full topic index at the end. Narrower
   screens show the current topic and a "choose a topic" select under the tabs instead. During search, the index and picker filter ranked results by topic and show matching counts. Detail breadcrumbs link to both the parent category and the
@@ -156,7 +158,7 @@ Shared chrome primitives live in `src/shared/ui/primitives/`.
   moon); the label says what pressing it does.
 - **Small-screen header**: the logo, the compact language button (KO or EN) and the site menu.
   A pattern page adds a back button for the previous results or parent topic and shortens the
-  site name to "Atlas". Pages outside the catalog include the search palette button.
+  site name to "YEDI". Pages outside the catalog include the search palette button.
   On phones, scrolling down hides the header, category tabs and topic picker together.
   Scrolling up brings them back, with the catalog controls directly below the header.
   The site menu contains the full topic index, GitHub and the theme switch.
@@ -165,7 +167,7 @@ Shared chrome primitives live in `src/shared/ui/primitives/`.
   `shadow-overlay`) linking the same page in each language, each name written in its own
   language. English pages add one `caption` line under the catalog suggestions and on the demo
   stage saying the demos use Korean UI copy.
-- **Search**: the catalog opens with a centred search box and no visible title (the `h1` is
+- **Search**: the catalog (`/patterns`) opens with a centred search box and no visible title (the `h1` is
   screen-reader only). The box scrolls with the page. Once it scrolls out of view, a search
   button in the sticky category row returns to the box and focuses it, keeping the query and
   category. Back to top returns to the heading. On every page, ⌘K / Ctrl+K opens the search palette

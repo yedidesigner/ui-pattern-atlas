@@ -15,16 +15,16 @@
   --font-mono: "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Colour roles: see DESIGN.md → Colour. Use these names, never raw values. */
-  --color-paper: #ffffff;
-  --color-ink: #1d1f23;
-  --color-graphite: #5f6670;
-  --color-subtle: #8b919a;
-  --color-rule: #e3e5e8;
-  --color-rule-strong: #c4c9d0;
-  --color-field: #f1f2f4;
-  --color-field-hover: #e8eaed;
-  --color-marker: #ffe45c;
-  --color-marker-ink: #1d1f23;
+  --color-paper: #f4f6ff;
+  --color-ink: #1b1e3b;
+  --color-graphite: #4f5680;
+  --color-subtle: #838bb3;
+  --color-rule: #dde1f5;
+  --color-rule-strong: #aeb6e0;
+  --color-field: #e7eaff;
+  --color-field-hover: #d9deff;
+  --color-marker: #6d4aff;
+  --color-marker-ink: #ffffff;
   --color-positive: #047857;
   --color-negative: #be123c;
   --color-scrim: rgb(0 0 0 / 0.45);
@@ -82,11 +82,11 @@
   --container-search: 42rem;
 
   /* Shape and depth. */
-  --radius-tag: 3px;
-  --radius-control: 6px;
-  --radius-input: 10px;
-  --radius-surface: 12px;
-  --shadow-overlay: 0 8px 24px -8px rgb(29 31 35 / 0.25);
+  --radius-tag: 6px;
+  --radius-control: 10px;
+  --radius-input: 14px;
+  --radius-surface: 16px;
+  --shadow-overlay: 0 12px 32px -12px rgb(27 30 59 / 0.35);
 }
 
 /* `dark:` targets the resolved theme on <html data-theme>, set before first paint by index.html. */
@@ -96,14 +96,14 @@
   /* Dark theme: only colour roles change; every class name stays the same. */
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --color-paper: #141517;
-    --color-ink: #e8e9eb;
-    --color-graphite: #a2a8b1;
-    --color-subtle: #6f757e;
-    --color-rule: #2a2d31;
-    --color-rule-strong: #43474e;
-    --color-field: #1d1f22;
-    --color-field-hover: #25282c;
+    --color-paper: #101226;
+    --color-ink: #eceeff;
+    --color-graphite: #aab0d8;
+    --color-subtle: #7d84ad;
+    --color-rule: #262a4d;
+    --color-rule-strong: #454b7d;
+    --color-field: #1a1d3d;
+    --color-field-hover: #242852;
     --color-positive: #34d399;
     --color-negative: #fb7185;
     --color-canvas: #dfe2e6;

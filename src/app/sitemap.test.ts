@@ -20,6 +20,7 @@ describe("sitemap", () => {
     expect(paths).toEqual(
       expect.arrayContaining([
         "/",
+        "/patterns",
         "/compare",
         "/roadmap",
         "/game",
@@ -41,7 +42,7 @@ describe("sitemap", () => {
         ...comparisons.map((entry) => `/compare/${comparisonSlug(entry)}`),
       ]),
     );
-    expect(paths).toHaveLength(18 + PATTERNS.length + comparisons.length);
+    expect(paths).toHaveLength(19 + PATTERNS.length + comparisons.length);
   });
 
   it("renders valid XML with both languages of each page linked to each other", () => {

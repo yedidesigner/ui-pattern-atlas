@@ -99,7 +99,7 @@ export function SituationGuide({
   }
   return (
     <div className="mx-auto max-w-page px-4 pt-8 pb-24 sm:px-6">
-      <title>{`${entry} · UI Pattern Atlas`}</title>
+      <title>{`${entry} · YEDI UI GAME`}</title>
       <CatalogBreadcrumb
         parents={[{ label: t.series, to: catalogCategoryHref(FLOWS_TAB) }]}
         current={entry}

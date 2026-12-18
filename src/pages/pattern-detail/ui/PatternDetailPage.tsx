@@ -35,8 +35,8 @@ export function PatternDetailPage() {
     <div className="mx-auto max-w-page px-4 pt-8 pb-24 sm:px-6">
       <title>
         {locale === "en"
-          ? `${pattern.name} · UI Pattern Atlas`
-          : `${pattern.name} (${pattern.nameKo}) · UI Pattern Atlas`}
+          ? `${pattern.name} · YEDI UI GAME`
+          : `${pattern.name} (${pattern.nameKo}) · YEDI UI GAME`}
       </title>
       <CatalogBreadcrumb
         parents={[

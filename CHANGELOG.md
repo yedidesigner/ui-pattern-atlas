@@ -10,6 +10,9 @@ version's section below ([`release.yml`](.github/workflows/release.yml)).
 - A pattern game at `/game`: situation and name-the-preview modes over all 630 catalog
   entries, a collection page tracking learned patterns, and wrong-answer review with
   spaced repetition. Progress is stored in the browser.
+- The site is now YEDI UI GAME, game-first: the home page is the pattern game, the
+  catalog moved to `/patterns`, and the chrome uses a navy-and-violet palette. Pattern
+  data and previews remain based on UI Pattern Atlas (MIT License), credited in the footer.
 - Situation questions in the pattern game now read as grammatical situation clauses:
   question-friendly guide lines are preferred, and entries without one use hand-written
   situation cores.

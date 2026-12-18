@@ -6,12 +6,12 @@
  * (scripts, styles, theme bootstrap) stays identical.
  */
 
-export const SITE_URL = "https://ui-pattern-atlas.pages.dev";
+export const SITE_URL = "https://yedi-ui-game.vercel.app";
 
-export const ENGLISH_TITLE = "UI Pattern Atlas · UI pattern dictionary";
+export const ENGLISH_TITLE = "YEDI UI GAME · UI pattern game";
 export const ENGLISH_DESCRIPTION =
-  "A UI pattern dictionary with interactive previews, criteria for when to use each pattern, and copy-ready React · TypeScript · Tailwind CSS code.";
-const ENGLISH_IMAGE_ALT = `UI Pattern Atlas — ${ENGLISH_DESCRIPTION.replace(/\.$/, "")}`;
+  "A game for learning UI patterns: read the situation, pick the right pattern, and complete the collection of all 630 entries.";
+const ENGLISH_IMAGE_ALT = `YEDI UI GAME — ${ENGLISH_DESCRIPTION.replace(/\.$/, "")}`;
 export const ENGLISH_URL = `${SITE_URL}/en/`;
 export const ENGLISH_OG_IMAGE = `${SITE_URL}/og-image-en.png`;
 
@@ -19,6 +19,7 @@ const META_CONTENT: ReadonlyArray<
   readonly [attribute: "name" | "property", key: string, value: string]
 > = [
   ["name", "description", ENGLISH_DESCRIPTION],
+  ["property", "og:site_name", "YEDI UI GAME"],
   ["property", "og:locale", "en_US"],
   ["property", "og:title", ENGLISH_TITLE],
   ["property", "og:description", ENGLISH_DESCRIPTION],

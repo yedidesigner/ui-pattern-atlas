@@ -134,5 +134,5 @@ export function catalogCategoryHref(category: string, search = "") {
   const params = new URLSearchParams(search);
   if (category === "all") params.delete("category");
   else params.set("category", category);
-  return params.size ? `/?${params}` : "/";
+  return params.size ? `/patterns?${params}` : "/patterns";
 }

@@ -14,6 +14,7 @@ import { LOCALES, type Locale } from "@/shared/i18n/locale";
 export function sitemapPaths(): readonly string[] {
   return [
     "/",
+    "/patterns",
     "/compare",
     "/roadmap",
     "/game",

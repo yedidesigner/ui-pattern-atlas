@@ -29,15 +29,11 @@ const canonicalHref = () =>
 
 describe("canonical link", () => {
   it.each([
-    ["ko", "/patterns/toast?q=toast#usage", "https://ui-pattern-atlas.pages.dev/patterns/toast"],
-    ["en", "/patterns/toast", "https://ui-pattern-atlas.pages.dev/en/patterns/toast"],
-    ["ko", "/?category=overlay", "https://ui-pattern-atlas.pages.dev/"],
-    ["en", "/", "https://ui-pattern-atlas.pages.dev/en/"],
-    [
-      "en",
-      "/compare/toast-snackbar",
-      "https://ui-pattern-atlas.pages.dev/en/compare/toast-snackbar",
-    ],
+    ["ko", "/patterns/toast?q=toast#usage", "https://yedi-ui-game.vercel.app/patterns/toast"],
+    ["en", "/patterns/toast", "https://yedi-ui-game.vercel.app/en/patterns/toast"],
+    ["ko", "/patterns?category=overlay", "https://yedi-ui-game.vercel.app/patterns"],
+    ["en", "/", "https://yedi-ui-game.vercel.app/en/"],
+    ["en", "/compare/toast-snackbar", "https://yedi-ui-game.vercel.app/en/compare/toast-snackbar"],
   ] as const)("names the %s page %s by its own address", async (locale, path, expected) => {
     renderIn(locale, path);
     await waitFor(() => expect(canonicalHref()).toBe(expected));
@@ -58,7 +54,7 @@ describe("English pages", () => {
   });
 
   it("shows the site chrome in English and notes that demos use Korean copy", () => {
-    renderIn("en", "/");
+    renderIn("en", "/patterns");
     expect(screen.getByRole("searchbox", { name: "Search UI patterns" })).toHaveAttribute(
       "placeholder",
       "Search by name or appearance",
@@ -108,7 +104,7 @@ describe("English pages", () => {
       within(screen.getByRole("article")).getByRole("button", { name: "Copy page" }),
     ).toBeInTheDocument();
     const breadcrumb = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
-    expect(breadcrumb.getByRole("link", { name: "All" })).toHaveAttribute("href", "/en");
+    expect(breadcrumb.getByRole("link", { name: "All" })).toHaveAttribute("href", "/en/patterns");
     expect(breadcrumb.getByRole("link", { name: "Components" })).toBeInTheDocument();
     expect(breadcrumb.getByText("Modal Dialog")).toHaveAttribute("aria-current", "page");
   });
@@ -127,11 +123,14 @@ describe("English pages", () => {
   it("finds a page that does not exist in English too", () => {
     renderIn("en", "/no-such-page");
     expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to patterns" })).toHaveAttribute("href", "/en");
+    expect(screen.getByRole("link", { name: "Back to patterns" })).toHaveAttribute(
+      "href",
+      "/en/patterns",
+    );
   });
 
   it("shows topics, cards and search results in English", async () => {
-    renderIn("en", "/");
+    renderIn("en", "/patterns");
     expect(screen.getByRole("heading", { level: 2, name: "Overlays" })).toBeInTheDocument();
     expect(
       screen.getByText("Dialogs, panels, and hints that appear over the current screen."),
@@ -237,7 +236,7 @@ describe("English pages", () => {
   });
 
   it("offers to widen a narrowed empty catalog search in English", async () => {
-    const router = renderIn("en", "/?category=ui-comparison&q=dropzone");
+    const router = renderIn("en", "/patterns?category=ui-comparison&q=dropzone");
     expect(screen.getByText("No patterns match 'dropzone'")).toBeInTheDocument();
     expect(
       screen.getByText("No results in UI comparisons. You can search across all patterns instead."),
@@ -251,13 +250,13 @@ describe("English pages", () => {
   });
 
   it("shows English alias match hints and partial suggestions on English search", () => {
-    renderIn("en", "/?q=freeze+panes");
+    renderIn("en", "/patterns?q=freeze+panes");
     const pinnedCard = screen.getByRole("link", { name: /Column Pinning/ });
     const matchLine = within(pinnedCard).getByText("Matched").closest("p");
     expect(matchLine).toHaveTextContent("Matched freeze panes");
     expect(matchLine?.textContent).not.toMatch(HANGUL);
 
-    renderIn("en", "/?q=modal+zzzz");
+    renderIn("en", "/patterns?q=modal+zzzz");
     expect(screen.getByText("No patterns match 'modal zzzz'")).toBeInTheDocument();
     const partial = within(screen.getByRole("region", { name: "Patterns matching some words" }));
     expect(partial.getByRole("link", { name: /Modal Dialog/ })).toHaveAttribute(

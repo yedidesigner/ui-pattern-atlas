@@ -23,13 +23,13 @@ export function CatalogBreadcrumb({
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <PageBreadcrumb
         label={messages.nav.breadcrumb}
-        parents={[{ label: messages.sections.all, to: "/" }, ...parents]}
+        parents={[{ label: messages.sections.all, to: "/patterns" }, ...parents]}
         current={current}
         hideFirstOnSmallScreens
       />
       {typeof returnSearch === "string" && returnSearch.startsWith("?") && (
         <Link
-          to={{ pathname: "/", search: returnSearch }}
+          to={{ pathname: "/patterns", search: returnSearch }}
           className={`text-caption ${textLinkClassName}`}
         >
           {messages.nav.backToResults}

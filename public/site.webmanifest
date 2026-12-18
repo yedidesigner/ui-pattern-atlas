@@ -1,11 +1,11 @@
 {
-  "name": "UI Pattern Atlas",
-  "short_name": "UI Pattern Atlas",
-  "description": "인터랙티브 미리보기와 선택 기준, 복사해 바로 쓰는 React · TypeScript · Tailwind CSS 코드로 정리한 UI 패턴 사전.",
+  "name": "YEDI UI GAME",
+  "short_name": "YEDI UI GAME",
+  "description": "상황을 읽고 알맞은 UI 패턴을 고르는 게임. 630개 패턴을 모두 익히며 도감을 완성하세요.",
   "lang": "ko",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#f4f6ff",
+  "theme_color": "#f4f6ff",
   "icons": [
     {
       "src": "./icon-192.png",

@@ -35,7 +35,13 @@ export const routes: RouteObject[] = [
     element: <RootLayout />,
     errorElement: <RouteErrorPage />,
     children: [
-      { index: true, element: <CatalogPage /> },
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import("@/pages/game/ui/GameHomePage")).GameHomePage,
+        }),
+      },
+      { path: "patterns", element: <CatalogPage /> },
       { path: "patterns/:slug", element: <PatternDetailPage /> },
       { path: "concepts/:slug", element: <PatternDetailPage /> },
       {

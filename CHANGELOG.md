@@ -3,6 +3,14 @@
 Notable changes in each release. Pushing a version tag creates its GitHub release from that
 version's section below ([`release.yml`](.github/workflows/release.yml)).
 
+## Unreleased
+
+### Added
+
+- A pattern game at `/game`: situation and name-the-preview modes over all 630 catalog
+  entries, a collection page tracking learned patterns, and wrong-answer review with
+  spaced repetition. Progress is stored in the browser.
+
 ## 1.4.1 - 2026-12-18
 
 ### Added

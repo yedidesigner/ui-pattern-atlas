@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet, ScrollRestoration, useLocation, useMatch } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useMatch } from "react-router";
 
 import { findPatternBySlug } from "@/entities/pattern/catalog";
 import { catalogCategoryHref } from "@/entities/pattern/catalog/roadmap";
@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/features/switch-theme/ui/ThemeToggle";
 import { useLocale } from "@/shared/i18n/locale";
 import { useMessages } from "@/shared/i18n/messages";
 import { buttonClassName } from "@/shared/ui/primitives/Button";
-import { textLinkClassName } from "@/shared/ui/primitives/textLink";
+import { navLinkClassName, textLinkClassName } from "@/shared/ui/primitives/textLink";
 
 import { MobileNavigation } from "@/app/layout/MobileNavigation";
 import { canonicalUrl } from "@/app/sitemap";
@@ -150,6 +150,12 @@ export function RootLayout() {
             </Link>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            <NavLink
+              to="/game"
+              className={`max-sm:hidden rounded-control px-2 py-1 text-caption aria-[current]:bg-marker aria-[current]:font-medium aria-[current]:text-marker-ink ${navLinkClassName}`}
+            >
+              {messages.nav.game}
+            </NavLink>
             <PatternCommandPalette showTrigger={!isCatalog} />
             <a
               href={REPOSITORY_URL}

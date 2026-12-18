@@ -593,11 +593,12 @@ describe("mobile header navigation", () => {
     expect(menuButton).toHaveAttribute("aria-expanded", "true");
     const menu = within(navigation);
     expect(menu.getAllByRole("link")).toEqual([
+      menu.getByRole("link", { name: "패턴 게임" }),
       menu.getByRole("link", { name: "전체 주제 보기" }),
       menu.getByRole("link", { name: "GitHub" }),
     ]);
     await user.tab();
-    expect(menu.getByRole("link", { name: "전체 주제 보기" })).toHaveFocus();
+    expect(menu.getByRole("link", { name: "패턴 게임" })).toHaveFocus();
     await user.keyboard("{Escape}");
     expect(menuButton).toHaveFocus();
     expect(menuButton).toHaveAttribute("aria-expanded", "false");

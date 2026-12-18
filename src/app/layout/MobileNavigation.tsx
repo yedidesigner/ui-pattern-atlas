@@ -82,6 +82,10 @@ export function MobileNavigation({
         hidden={!open}
         className="absolute inset-x-4 top-full mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-surface border border-rule bg-paper p-2 shadow-overlay"
       >
+        <NavLink to="/game" className={linkClassName} onClick={closeAndFocus}>
+          {messages.nav.game}
+          <span aria-hidden="true">›</span>
+        </NavLink>
         <NavLink to="/roadmap" end className={linkClassName} onClick={closeAndFocus}>
           {messages.nav.allTopics}
           <span aria-hidden="true">›</span>

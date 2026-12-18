@@ -129,6 +129,30 @@ export const routes: RouteObject[] = [
             .OnboardingGuidePage,
         }),
       },
+      {
+        path: "game",
+        lazy: async () => ({
+          Component: (await import("@/pages/game/ui/GameHomePage")).GameHomePage,
+        }),
+      },
+      {
+        path: "game/play",
+        lazy: async () => ({
+          Component: (await import("@/pages/game/ui/GamePlayPage")).GamePlayPage,
+        }),
+      },
+      {
+        path: "game/collection",
+        lazy: async () => ({
+          Component: (await import("@/pages/game/ui/GameCollectionPage")).GameCollectionPage,
+        }),
+      },
+      {
+        path: "game/review",
+        lazy: async () => ({
+          Component: (await import("@/pages/game/ui/GameReviewPage")).GameReviewPage,
+        }),
+      },
       { path: "roadmap", element: <RoadmapPage /> },
       { path: "compare", element: <ComparisonPage /> },
       { path: "compare/:slug", element: <ComparisonPage /> },

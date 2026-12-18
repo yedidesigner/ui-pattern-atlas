@@ -2,6 +2,7 @@ import type { Pattern, PatternGuide } from "@/entities/pattern/model/pattern";
 import type { Locale } from "@/shared/i18n/locale";
 
 import { patternStatus, type GameProgress } from "@/pages/game/model/progress";
+import { SITUATION_OVERRIDES } from "@/pages/game/model/situationOverrides";
 
 export type GameMode = "situation" | "name";
 
@@ -133,9 +134,60 @@ function redactAnswer(text: string, pattern: Pattern, locale: Locale): string {
 }
 
 /**
- * Turns one guide "when to use" line into a situation question. Picks a line that does
- * not name the answer when one exists, redacts the name otherwise, and never reuses the
- * catalog summary verbatim. The line rotates with how often the pattern was seen.
+ * How well a guide "when to use" line turns into a situation question. Korean lines
+ * ending in a ~때 clause (72% of all lines) read naturally once the question suffix is
+ * appended; noun fragments ("전시, 문화 행사 포스터") do not, so they score low and are
+ * only used when nothing better exists. English guide lines are mostly full sentences;
+ * short fragments score low.
+ */
+export function situationLineScore(line: string, locale: Locale): number {
+  const text = line.trim();
+  if (locale === "en") {
+    let score = Math.min(text.length, 60);
+    if (/^(you|people|there|the|a|an|it|when)\b/i.test(text)) score += 20;
+    if (text.length < 25) score -= 40;
+    if (/^(showing|letting|keeping|giving|making|using)\b/i.test(text)) score -= 15;
+    return score;
+  }
+  let score = Math.min(text.length, 40) / 2;
+  if (/(때|경우|상황)$/.test(text)) score += 100;
+  else if (/(다|요)\.?$/.test(text)) score += 60;
+  if (text.length < 12) score -= 30;
+  if (text.includes("(")) score -= 8;
+  if (/(으로|에서|에게|까지|부터|보다|처럼|위해|통해)$/.test(text)) score -= 50;
+  if (!text.endsWith("때") && text.includes(",") && text.length < 22) score -= 25;
+  return score;
+}
+
+function koreanQuestion(core: string): string {
+  const text = core
+    .trim()
+    // "…있을 때(지역, 상품 분류)" -> "…있을 때": the parenthetical example breaks the stem.
+    .replace(/(때|경우|상황)\s*\([^)]*\)$/, "$1")
+    .replace(/\.$/, "");
+  if (/(때|경우|상황)$/.test(text)) return `${text}, 어떤 패턴이 알맞을까요?`;
+  if (/(다|요)$/.test(text)) return `${text}. 어떤 패턴이 알맞을까요?`;
+  // Noun fragment fallback: frame it as a case so the stem stays grammatical.
+  return `${text} — 이런 경우, 어떤 패턴이 알맞을까요?`;
+}
+
+function englishQuestion(core: string): string {
+  const text = core.trim().replace(/\.$/, "");
+  const fragment =
+    text.length < 25 || /^(showing|letting|keeping|giving|making|using)\b/i.test(text);
+  if (fragment) {
+    const lowered = text.charAt(0).toLowerCase() + text.slice(1);
+    return `Consider this case: ${lowered}. Which pattern fits best?`;
+  }
+  return `${text}. Which pattern fits best?`;
+}
+
+/**
+ * Turns one guide "when to use" line into a situation question. Entries whose guide has
+ * no question-friendly line use a hand-written override core. Otherwise the best-scoring
+ * lines form the rotation pool (variety without dropping to fragments), lines naming the
+ * answer are avoided and redacted as a last resort, and the catalog summary is never
+ * reused verbatim. The line rotates with how often the pattern was seen.
  */
 export function situationQuestion(
   pattern: Pattern,
@@ -143,18 +195,23 @@ export function situationQuestion(
   locale: Locale,
   seenCount = 0,
 ): string {
+  const override = SITUATION_OVERRIDES[pattern.slug];
+  if (override) {
+    const core = redactAnswer(locale === "en" ? override.en : override.ko, pattern, locale);
+    return locale === "en" ? englishQuestion(core) : koreanQuestion(core);
+  }
   const lines = guide.whenToUse.filter((line) => line.trim() !== pattern.summary.trim());
   const pool = lines.length > 0 ? lines : guide.whenToUse;
   const clean = pool.filter(
     (line) => !line.includes(pattern.nameKo) && !line.includes(pattern.name),
   );
   const candidates = clean.length > 0 ? clean : pool;
-  const line = candidates[seenCount % candidates.length] ?? pattern.description;
+  const scored = candidates
+    .map((line) => ({ line, score: situationLineScore(line, locale) }))
+    .toSorted((a, b) => b.score - a.score);
+  const best = scored[0]?.score ?? 0;
+  const rotation = scored.filter((entry) => entry.score >= best - 15);
+  const line = rotation[seenCount % rotation.length]?.line ?? pattern.description;
   const redacted = redactAnswer(line.trim(), pattern, locale);
-  if (locale === "en") {
-    const sentence = redacted.endsWith(".") ? redacted : `${redacted}.`;
-    return `${sentence} Which pattern fits best?`;
-  }
-  const core = redacted.replace(/\s*(때|경우|상황)(에|에는)?$/, "").trim();
-  return `${core} — 어떤 패턴이 알맞을까요?`;
+  return locale === "en" ? englishQuestion(redacted) : koreanQuestion(redacted);
 }

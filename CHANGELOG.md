@@ -10,6 +10,9 @@ version's section below ([`release.yml`](.github/workflows/release.yml)).
 - A pattern game at `/game`: situation and name-the-preview modes over all 630 catalog
   entries, a collection page tracking learned patterns, and wrong-answer review with
   spaced repetition. Progress is stored in the browser.
+- Situation questions in the pattern game now read as grammatical situation clauses:
+  question-friendly guide lines are preferred, and entries without one use hand-written
+  situation cores.
 
 ## 1.4.1 - 2026-12-18
 

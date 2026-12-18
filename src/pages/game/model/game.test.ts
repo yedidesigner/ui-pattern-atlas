@@ -17,8 +17,10 @@ import {
   buildChoices,
   seededRandom,
   selectSessionPatterns,
+  situationLineScore,
   situationQuestion,
 } from "@/pages/game/model/questions";
+import { SITUATION_OVERRIDES } from "@/pages/game/model/situationOverrides";
 import { GAME_WORLDS } from "@/pages/game/model/worlds";
 
 function fakePattern(slug: string, category: Pattern["category"] = "feedback"): Pattern {
@@ -122,6 +124,110 @@ describe("situationQuestion", () => {
     const pattern = { ...fakePattern("toast"), nameKo: "토스트", name: "Toast" };
     const namingGuide: PatternGuide = { ...guide, whenToUse: ["토스트로 결과를 알릴 때"] };
     expect(situationQuestion(pattern, namingGuide, "ko")).not.toContain("토스트");
+  });
+
+  it("keeps the ~때 clause and appends the question after a comma", () => {
+    const pattern = fakePattern("toast");
+    expect(situationQuestion(pattern, guide, "ko")).toBe(
+      "저장 결과를 가볍게 알려 줄 때, 어떤 패턴이 알맞을까요?",
+    );
+  });
+
+  it("drops a parenthetical example trailing the ~때 clause", () => {
+    const pattern = fakePattern("cascader");
+    const parenGuide: PatternGuide = {
+      ...guide,
+      whenToUse: ["고르는 사람이 위계를 이미 알고 있을 때(지역, 상품 분류)"],
+    };
+    expect(situationQuestion(pattern, parenGuide, "ko")).toBe(
+      "고르는 사람이 위계를 이미 알고 있을 때, 어떤 패턴이 알맞을까요?",
+    );
+  });
+
+  it("frames a noun fragment as a case instead of leaving it bare", () => {
+    const pattern = fakePattern("poster-style");
+    const nounGuide: PatternGuide = { ...guide, whenToUse: ["전시, 문화 행사 포스터"] };
+    expect(situationQuestion(pattern, nounGuide, "ko")).toBe(
+      "전시, 문화 행사 포스터 — 이런 경우, 어떤 패턴이 알맞을까요?",
+    );
+  });
+
+  it("rotates only among question-friendly lines, never down to fragments", () => {
+    const pattern = fakePattern("toast");
+    const mixedGuide: PatternGuide = {
+      ...guide,
+      whenToUse: [
+        "포스터",
+        "저장 결과를 가볍게 알려 줄 때",
+        "복사 완료를 흐름을 끊지 않고 알릴 때",
+      ],
+    };
+    const questions = [0, 1, 2, 3].map((seen) =>
+      situationQuestion(pattern, mixedGuide, "ko", seen),
+    );
+    expect(questions.every((question) => question.includes("때, 어떤 패턴이 알맞을까요?"))).toBe(
+      true,
+    );
+    expect(new Set(questions).size).toBe(2);
+  });
+
+  it("scores ~때 clauses above noun fragments and short lines", () => {
+    expect(situationLineScore("저장 결과를 가볍게 알려 줄 때", "ko")).toBeGreaterThan(
+      situationLineScore("전시, 문화 행사 포스터", "ko"),
+    );
+    expect(situationLineScore("포스터", "ko")).toBeLessThan(0);
+  });
+
+  it("frames short English fragments and leaves full sentences alone", () => {
+    const pattern = fakePattern("poster-style");
+    const fragmentGuide: PatternGuide = { ...guide, whenToUse: ["Exhibition posters."] };
+    expect(situationQuestion(pattern, fragmentGuide, "en")).toBe(
+      "Consider this case: exhibition posters. Which pattern fits best?",
+    );
+    const sentenceGuide: PatternGuide = {
+      ...guide,
+      whenToUse: ["You organize long settings into sections on mobile."],
+    };
+    expect(situationQuestion(pattern, sentenceGuide, "en")).toBe(
+      "You organize long settings into sections on mobile. Which pattern fits best?",
+    );
+  });
+
+  it("has overrides only for real slugs, without naming the answer", () => {
+    const bySlug = new Map(PATTERNS.map((pattern) => [pattern.slug, pattern]));
+    for (const [slug, override] of Object.entries(SITUATION_OVERRIDES)) {
+      const pattern = bySlug.get(slug);
+      expect(pattern, slug).toBeDefined();
+      expect(override.ko.endsWith("때"), slug).toBe(true);
+      expect(override.en.endsWith("."), slug).toBe(true);
+      for (const name of [
+        pattern?.nameKo ?? "",
+        pattern?.name ?? "",
+        ...(pattern?.aliases ?? []),
+      ]) {
+        if (name.length < 2) continue;
+        expect(override.ko, slug).not.toContain(name);
+        expect(override.en.toLowerCase(), slug).not.toContain(name.toLowerCase());
+      }
+    }
+  });
+
+  it("generates a grammatical Korean question for every catalog entry and rotation", async () => {
+    for (const pattern of PATTERNS) {
+      const patternGuide = await pattern.loadGuide();
+      for (let seen = 0; seen < 4; seen += 1) {
+        const question = situationQuestion(pattern, patternGuide, "ko", seen);
+        expect(question.length, pattern.slug).toBeGreaterThan(15);
+        expect(question.endsWith("어떤 패턴이 알맞을까요?"), pattern.slug).toBe(true);
+        expect(question, pattern.slug).not.toContain(pattern.nameKo);
+        expect(question, pattern.slug).not.toContain(pattern.summary);
+        // No bare noun fragment stem: every stem is a ~때/경우/상황 clause, a sentence,
+        // or an explicitly framed case.
+        expect(question, pattern.slug).toMatch(
+          /(때|경우|상황|다|요)[,.]? (— 이런 경우, )?어떤 패턴/,
+        );
+      }
+    }
   });
 });
 

@@ -87,7 +87,7 @@ text wraps between words (`word-break: keep-all`).
 
 | Token           | Size / line height / tracking | Use                                                |
 | --------------- | ----------------------------- | -------------------------------------------------- |
-| `text-hero`     | 64 / 1.04 / −0.035em          | Home hero headline (44 below `sm`)                 |
+| `text-jumbo`     | 64 / 1.04 / −0.035em          | Home hero headline (44 below `sm`)                 |
 | `text-score`    | 36 / 1.1 / −0.02em            | Progress-ring percentage, mode glyphs              |
 | `text-display`  | 44 / 1.15 / −0.025em          | Page titles (34 below `sm`)                        |
 | `text-title`    | 28 / 1.25 / −0.015em          | Section and category headings; 24 / 1.3 below `sm` |

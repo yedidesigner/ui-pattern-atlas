@@ -69,7 +69,7 @@ export function GameHomePage() {
         <div className="relative flex flex-wrap items-center gap-8">
           <div className="min-w-64 flex-1">
             <GameBadge tone="sunny">★ {messages.game.heroBadge}</GameBadge>
-            <h1 className="mt-5 text-hero font-semibold whitespace-pre-line">
+            <h1 className="mt-5 text-jumbo font-semibold whitespace-pre-line">
               {messages.game.heroTitle}
             </h1>
             <p className="mt-4 max-w-xl text-lead text-hero-muted">{messages.game.lead}</p>

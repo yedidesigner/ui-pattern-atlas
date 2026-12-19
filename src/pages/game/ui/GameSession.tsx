@@ -201,7 +201,7 @@ export function GameSession({ mode, candidateSlugs, seed, onRestart }: GameSessi
           className="absolute -top-20 left-1/2 size-56 -translate-x-1/2 rounded-full bg-sunny/40 blur-3xl"
         />
         <div className="relative animate-pop motion-reduce:animate-none">
-          <p aria-hidden="true" className="text-hero">
+          <p aria-hidden="true" className="text-jumbo">
             ★
           </p>
           <h2 className="mt-2 text-display font-semibold">{messages.game.resultTitle}</h2>

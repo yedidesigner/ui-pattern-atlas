@@ -24,7 +24,7 @@ export function GameReviewPage() {
       />
       {due.length === 0 ? (
         <div className="mt-8 rounded-card border-2 border-rule bg-surface p-10 text-center shadow-card">
-          <p aria-hidden="true" className="text-hero text-mint">
+          <p aria-hidden="true" className="text-jumbo text-mint">
             ✓
           </p>
           <p className="mt-3 text-lead text-graphite">{messages.game.reviewEmpty}</p>

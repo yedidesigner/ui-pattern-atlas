@@ -25,6 +25,18 @@
   --color-field-hover: #d9deff;
   --color-marker: #6d4aff;
   --color-marker-ink: #ffffff;
+  /* Game chrome: card surfaces, the deep hero panel and arcade accents. */
+  --color-surface: #ffffff;
+  --color-hero: #221a5e;
+  --color-hero-deep: #171040;
+  --color-hero-ink: #ffffff;
+  --color-hero-muted: #c7c2ff;
+  --color-accent: #ff5c8a;
+  --color-accent-ink: #ffffff;
+  --color-sunny: #ffb020;
+  --color-sunny-ink: #4a2f00;
+  --color-mint: #12b886;
+  --color-mint-ink: #ffffff;
   --color-positive: #047857;
   --color-negative: #be123c;
   --color-scrim: rgb(0 0 0 / 0.45);
@@ -50,7 +62,13 @@
   --color-canvas-budget: #0e6f8a;
 
   /* Type scale: size + line height per role. Large Pretendard sets loose, so titles tighten. */
-  --text-display: 2.5rem;
+  --text-hero: 4rem;
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.035em;
+  --text-score: 2.25rem;
+  --text-score--line-height: 1.1;
+  --text-score--letter-spacing: -0.02em;
+  --text-display: 2.75rem;
   --text-display--line-height: 1.15;
   --text-display--letter-spacing: -0.025em;
   --text-title: 1.75rem;
@@ -81,12 +99,72 @@
   --container-page: 72rem;
   --container-search: 42rem;
 
-  /* Shape and depth. */
-  --radius-tag: 6px;
-  --radius-control: 10px;
-  --radius-input: 14px;
-  --radius-surface: 16px;
-  --shadow-overlay: 0 12px 32px -12px rgb(27 30 59 / 0.35);
+  /* Shape and depth: chunky game cards sit on a hard offset shadow and press into it. */
+  --radius-tag: 8px;
+  --radius-control: 14px;
+  --radius-input: 16px;
+  --radius-surface: 20px;
+  --radius-card: 28px;
+  --shadow-overlay: 0 16px 40px -16px rgb(23 16 64 / 0.45);
+  --shadow-card: 0 6px 0 0 var(--color-rule);
+  --shadow-card-hover: 0 10px 0 0 var(--color-rule), 0 24px 40px -24px rgb(23 16 64 / 0.45);
+  --shadow-press: 0 5px 0 0 var(--color-hero-deep);
+  --shadow-press-accent: 0 5px 0 0 #c22e5c;
+
+  /* Game feedback motion; components pair these with motion-reduce:animate-none. */
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  --animate-shake: shake 0.45s ease-in-out both;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+  --animate-float: float 5s ease-in-out infinite;
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.92);
+    }
+    60% {
+      transform: scale(1.04);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-7px);
+    }
+    45% {
+      transform: translateX(6px);
+    }
+    70% {
+      transform: translateX(-4px);
+    }
+    90% {
+      transform: translateX(2px);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-2deg);
+    }
+    50% {
+      transform: translateY(-10px) rotate(2deg);
+    }
+  }
 }
 
 /* `dark:` targets the resolved theme on <html data-theme>, set before first paint by index.html. */
@@ -104,6 +182,9 @@
     --color-rule-strong: #454b7d;
     --color-field: #1a1d3d;
     --color-field-hover: #242852;
+    --color-surface: #191c3d;
+    --color-hero: #2a2170;
+    --color-hero-deep: #0d0a2e;
     --color-positive: #34d399;
     --color-negative: #fb7185;
     --color-canvas: #dfe2e6;
@@ -115,6 +196,8 @@
     :root {
       --text-title: 1.5rem;
       --text-title--line-height: 1.3;
+      --text-hero: 2.75rem;
+      --text-display: 2.125rem;
     }
   }
   html {
@@ -124,6 +207,12 @@
 
   body {
     @apply bg-paper font-sans text-ink antialiased;
+    /* A faint dot grid behind the chrome, like a game board. */
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-rule-strong) 32%, transparent) 1.2px,
+      transparent 1.2px
+    );
+    background-size: 24px 24px;
     /* Korean wraps between words, not syllables; long tokens may still break. */
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -140,7 +229,7 @@
 
 @media (width < theme(--breakpoint-sm)) {
   .site-layout {
-    --mobile-header-height: calc(--spacing(14) + 1px);
+    --mobile-header-height: calc(--spacing(16) + --spacing(3));
     --visible-header-height: var(--mobile-header-height);
   }
 

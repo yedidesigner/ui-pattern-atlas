@@ -1,10 +1,12 @@
 # Design System
 
 YEDI UI GAME is a game for learning UI patterns, built on the UI Pattern Atlas catalog
-(MIT License; see the footer attribution). The chrome looks like a calm arcade: deep navy
-ink on a pale lavender field, plain sans headwords, and a single violet accent that marks
-what you selected, searched for, or learned. The patterns themselves stay colourful; the
-chrome stays quiet around them.
+(MIT License; see the footer attribution). The chrome is a bold arcade board: a deep
+indigo hero panel with a progress ring, chunky rounded cards on hard offset shadows,
+pressable pill buttons, stage-node world cards, and violet/pink/sunny/mint accents over a
+faint dot grid. It must not read as a recoloured dictionary — layout, type scale and
+card structure carry the game feel, not colour alone. The patterns themselves stay as
+they are; only the frame around them is the game's.
 
 Tokens live in [`src/app/styles/global.css`](src/app/styles/global.css) (`@theme`). Use the
 token names below in class names, never raw values. `src/app/styles/designTokens.test.ts`
@@ -34,6 +36,17 @@ names. Use the `dark:` variant only when a role genuinely needs a different util
 | `field-hover`    | `#d9deff`               | `#242852` | `field` under the pointer                                           |
 | `marker`         | `#6d4aff`               | same      | Accent: selected category, search matches, learned badges, progress |
 | `marker-ink`     | `#ffffff`               | same      | Text on `marker`                                                    |
+| `surface`        | `#ffffff`               | `#191c3d` | Card surfaces sitting on the dot-grid `paper`                       |
+| `hero`           | `#221a5e`               | `#2a2170` | Deep indigo quest panels (home hero, catalog hero, footer, result)  |
+| `hero-deep`      | `#171040`               | `#0d0a2e` | Hard shadow under primary buttons and hero panels                   |
+| `hero-ink`       | `#ffffff`               | same      | Text on `hero`                                                      |
+| `hero-muted`     | `#c7c2ff`               | same      | Secondary text on `hero`                                            |
+| `accent`         | `#ff5c8a`               | same      | Pink arcade accent: today's quest CTA, combo, wrong-answer count    |
+| `accent-ink`     | `#ffffff`               | same      | Text on `accent`                                                    |
+| `sunny`          | `#ffb020`               | same      | XP, streaks, progress ring, hint and reviewing badges               |
+| `sunny-ink`      | `#4a2f00`               | same      | Text on `sunny`                                                     |
+| `mint`           | `#12b886`               | same      | Learned stamps, correct answers, cleared stages                     |
+| `mint-ink`       | `#ffffff`               | same      | Text on `mint`                                                      |
 | `positive`       | `#047857`               | `#34d399` | "When to use" marks                                                 |
 | `negative`       | `#be123c`               | `#fb7185` | "When not to use" marks                                             |
 | `canvas`         | `#f1f2f4`               | `#dfe2e6` | Live demo stage. Stays light: demos are light-only UIs              |
@@ -74,7 +87,9 @@ text wraps between words (`word-break: keep-all`).
 
 | Token           | Size / line height / tracking | Use                                                |
 | --------------- | ----------------------------- | -------------------------------------------------- |
-| `text-display`  | 40 / 1.15 / −0.025em          | Page titles                                        |
+| `text-hero`     | 64 / 1.04 / −0.035em          | Home hero headline (44 below `sm`)                 |
+| `text-score`    | 36 / 1.1 / −0.02em            | Progress-ring percentage, mode glyphs              |
+| `text-display`  | 44 / 1.15 / −0.025em          | Page titles (34 below `sm`)                        |
 | `text-title`    | 28 / 1.25 / −0.015em          | Section and category headings; 24 / 1.3 below `sm` |
 | `text-headword` | 19 / 1.4                      | Pattern names in cards and lists                   |
 | `text-lead`     | 17 / 1.75                     | Intro paragraphs, pattern descriptions             |
@@ -105,26 +120,33 @@ text lines up with the preview and code blocks beside it.
 
 ## Shape and depth
 
-| Token             | Value | Use                               |
-| ----------------- | ----- | --------------------------------- |
-| `rounded-tag`     | 6px   | Highlighter marks, keyboard hints |
-| `rounded-control` | 10px  | Buttons                           |
-| `rounded-input`   | 14px  | Search input                      |
-| `rounded-surface` | 16px  | Preview fields, code blocks       |
-| `shadow-overlay`  | soft  | Floating UI only (skip link)      |
+| Token               | Value | Use                                                |
+| ------------------- | ----- | -------------------------------------------------- |
+| `rounded-tag`       | 8px   | Highlighter marks, keyboard hints                  |
+| `rounded-control`   | 14px  | Small controls                                     |
+| `rounded-input`     | 16px  | Inputs and selects                                 |
+| `rounded-surface`   | 20px  | Preview fields, code blocks, choice buttons        |
+| `rounded-card`      | 28px  | Game cards, hero panels, catalog cards             |
+| `shadow-card`       | hard  | 6px offset shadow under cards                      |
+| `shadow-card-hover` | hard  | 10px offset plus a soft lift on hover              |
+| `shadow-press`      | hard  | 5px offset under primary buttons; press removes it |
+| `shadow-overlay`    | soft  | Floating UI only (skip link, menus)                |
 
-No shadows on cards or sections; hierarchy comes from rules, surfaces and type. Cards are
-outlined with `rule` instead.
+Cards are chunky: `surface` fill, 2px `rule` border, `rounded-card`, `shadow-card`, and a
+1–1.5 step lift on hover. Buttons are pills; primary (`marker`) and accent (`accent`)
+buttons sit on a hard shadow and translate down when pressed. The page background is a
+faint dot grid over `paper`. Game feedback uses the `animate-pop`, `animate-shake`,
+`animate-rise` and `animate-float` tokens, always paired with `motion-reduce:animate-none`.
 
 ## Components
 
 Shared chrome primitives live in `src/shared/ui/primitives/`.
 
-- **Button** (`Button`, `buttonClassName`): `primary` is ink with paper text for the one main
-  action on a screen; `quiet` is graphite text with a `field` hover for toolbar actions;
-  `quietOnCanvas` is the same on the demo `canvas`; `icon` is a square icon-only button (always
-  give it an `aria-label`). Router links that act as buttons use
-  `buttonClassName`.
+- **Button** (`Button`, `buttonClassName`): `primary` is a violet pill on a hard shadow for
+  the one main action on a screen; `accent` is the pink version for today's quest;
+  `quiet` is a bordered `surface` pill; `quietOnCanvas` is for the demo `canvas`; `icon`
+  is a round icon-only button (always give it an `aria-label`). Router links that act as
+  buttons use `buttonClassName`.
 - **Links** (`textLinkClassName`): ink text, `rule-strong` underline that turns ink on hover.
   **Navigation links** (`navLinkClassName`): graphite, ink on hover, no underline.
 - **Catalog navigation**: a sticky row of category tabs (All, Components, Screen patterns,
@@ -137,11 +159,12 @@ Shared chrome primitives live in `src/shared/ui/primitives/`.
   catalog query and filters.
 - **Search input**: `rounded-input`, `rule-strong` border, ink border and ring on focus. The
   suggestions under it are pills: `rule` border on `field`.
-- **Pattern card**: outlined with `rule` in `rounded-surface`, darkening to `rule-strong` on
-  hover. The looping thumbnail fills the top on `field`; under a rule, a semibold headword with the
-  English term on the next line in `graphite`, an optional `service · scene` example line in `caption`
-  `graphite`, and a one-line definition. No shadow; hover underlines the headword and darkens the
-  field.
+- **Pattern card**: a chunky `rounded-card` tile (`surface`, 2px `rule`, `shadow-card`) that
+  lifts and turns its border `marker` on hover. The looping thumbnail sits in an inset
+  `rounded-surface` frame; a pattern the player has learned wears a rotated `mint` stamp
+  badge ("학습 완료" / "Learned") on the frame. Below, a semibold headword (turning `marker`
+  on hover) with the English term in `graphite`, an optional `service · scene` line, and a
+  one-line definition. The game collection uses the same tile with a status badge.
 - **Demo area**: on a detail page, "Preview" and "Code" tabs (ink underline on the selected
   one) over the demo stage, with "start over" at the right of the row. The code tab holds the
   implementation files; concept entries have no code tab. The section list on the right starts
@@ -156,6 +179,10 @@ Shared chrome primitives live in `src/shared/ui/primitives/`.
   every copy-paste pattern component.
 - **Theme toggle**: one `icon` button in the header. The icon shows the current theme (sun or
   moon); the label says what pressing it does.
+- **Header**: a floating pill bar (`surface`, 2px `rule`, `shadow-card`) with the play-card
+  logo, pill navigation (selected = `marker`), a live progress badge (learned/630 · XP,
+  wide screens), search, GitHub, theme and language. The footer is a `hero` panel carrying
+  the UI Pattern Atlas attribution.
 - **Small-screen header**: the logo, the compact language button (KO or EN) and the site menu.
   A pattern page adds a back button for the previous results or parent topic and shortens the
   site name to "YEDI". Pages outside the catalog include the search palette button.
@@ -167,8 +194,8 @@ Shared chrome primitives live in `src/shared/ui/primitives/`.
   `shadow-overlay`) linking the same page in each language, each name written in its own
   language. English pages add one `caption` line under the catalog suggestions and on the demo
   stage saying the demos use Korean UI copy.
-- **Search**: the catalog (`/patterns`) opens with a centred search box and no visible title (the `h1` is
-  screen-reader only). The box scrolls with the page. Once it scrolls out of view, a search
+- **Search**: the catalog (`/patterns`) opens with a `hero` panel: visible `h1`, the player's
+  learned count, and a centred pill search box. The panel scrolls with the page. Once it scrolls out of view, a search
   button in the sticky category row returns to the box and focuses it, keeping the query and
   category. Back to top returns to the heading. On every page, ⌘K / Ctrl+K opens the search palette
   at the current scroll position. Outside the catalog, the header also has a button for the palette.
@@ -179,5 +206,6 @@ Shared chrome primitives live in `src/shared/ui/primitives/`.
 - Inline 20×20 solid SVG icons in `currentColor`, `aria-hidden`, next to a text label.
 - No photos or illustrations. Each pattern is shown by its own looping thumbnail, which
   replays the same use case as its detail page demo (see `AGENTS.md`).
-- Motion: only the thumbnails loop; they stop on their representative frame under
-  `prefers-reduced-motion`.
+- Motion: thumbnails loop and stop on their representative frame under
+  `prefers-reduced-motion`; game feedback animations (`animate-pop` and friends) are
+  disabled there too.

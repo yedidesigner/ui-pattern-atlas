@@ -10,8 +10,9 @@ import { ThemeToggle } from "@/features/switch-theme/ui/ThemeToggle";
 import { useLocale } from "@/shared/i18n/locale";
 import { useMessages } from "@/shared/i18n/messages";
 import { buttonClassName } from "@/shared/ui/primitives/Button";
-import { navLinkClassName, textLinkClassName } from "@/shared/ui/primitives/textLink";
+import { navLinkClassName } from "@/shared/ui/primitives/textLink";
 
+import { loadProgress, patternStatus } from "@/pages/game/model/progress";
 import { MobileNavigation } from "@/app/layout/MobileNavigation";
 import { canonicalUrl } from "@/app/sitemap";
 
@@ -71,6 +72,29 @@ function useMobileHeaderHidden() {
   return hidden;
 }
 
+/** Header progress badge; remounted per navigation so it re-reads stored progress. */
+function MiniProgress() {
+  const messages = useMessages();
+  const [progress] = useState(loadProgress);
+  const learned = Object.keys(progress.entries).filter(
+    (slug) => patternStatus(progress, slug) === "learned",
+  ).length;
+  return (
+    <Link
+      to="/game/collection"
+      aria-label={messages.game.progress(learned, 630)}
+      className="flex shrink-0 items-center gap-2 rounded-full bg-field px-3 py-1.5 text-caption font-semibold tabular-nums max-lg:hidden"
+    >
+      <span aria-hidden="true" className="size-2.5 rounded-full bg-mint" />
+      {learned}/630
+      <span aria-hidden="true" className="text-graphite">
+        ·
+      </span>
+      <span className="text-graphite">{messages.game.xp(progress.xp)}</span>
+    </Link>
+  );
+}
+
 export function RootLayout() {
   const headerHidden = useMobileHeaderHidden();
   const theme = useTheme();
@@ -95,8 +119,8 @@ export function RootLayout() {
       >
         {messages.site.skipToContent}
       </a>
-      <header className="site-header relative z-30 border-b border-rule bg-paper">
-        <div className="mx-auto flex h-14 max-w-page items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="site-header relative z-30">
+        <div className="mx-auto mt-3 flex h-16 max-w-page items-center justify-between gap-3 rounded-full border-2 border-rule bg-surface/95 px-4 shadow-card backdrop-blur max-sm:mx-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-1">
             {detail ? (
               <Link
@@ -109,13 +133,16 @@ export function RootLayout() {
                 </svg>
               </Link>
             ) : null}
-            <Link to="/" className="inline-flex items-center gap-2 text-lead font-semibold">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2.5 text-headword font-semibold tracking-tight"
+            >
               {/* Pretendard sits its caps ~1px above the line box centre; lift the mark to match. */}
               <svg
                 viewBox="0 0 64 64"
                 fill="none"
                 aria-hidden="true"
-                className="size-6 shrink-0 -translate-y-px"
+                className="size-9 shrink-0 -translate-y-px"
               >
                 {/* A play card: the game mark, with the accent showing behind it. */}
                 <rect x="14" y="17" width="44" height="38" rx="10" className="fill-marker" />
@@ -145,16 +172,17 @@ export function RootLayout() {
           <div className="flex items-center gap-2 sm:gap-3">
             <NavLink
               to="/game"
-              className={`max-sm:hidden rounded-control px-2 py-1 text-caption aria-[current]:bg-marker aria-[current]:font-medium aria-[current]:text-marker-ink ${navLinkClassName}`}
+              className={`max-sm:hidden rounded-full px-4 py-2 text-caption font-semibold transition-colors aria-[current]:bg-marker aria-[current]:text-marker-ink motion-reduce:transition-none ${navLinkClassName}`}
             >
               {messages.nav.game}
             </NavLink>
             <NavLink
               to="/patterns"
-              className={`max-sm:hidden rounded-control px-2 py-1 text-caption aria-[current]:bg-marker aria-[current]:font-medium aria-[current]:text-marker-ink ${navLinkClassName}`}
+              className={`max-sm:hidden rounded-full px-4 py-2 text-caption font-semibold transition-colors aria-[current]:bg-marker aria-[current]:text-marker-ink motion-reduce:transition-none ${navLinkClassName}`}
             >
               {messages.nav.patterns}
             </NavLink>
+            <MiniProgress key={pathname} />
             <PatternCommandPalette showTrigger={!isCatalog} />
             <a
               href={REPOSITORY_URL}
@@ -195,11 +223,16 @@ export function RootLayout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t border-rule">
+      <footer className="mx-auto w-full max-w-page px-4 pb-8 sm:px-6">
         {/* On small screens the floating back-to-top button sits over the right edge. */}
-        <p className="mx-auto max-w-page py-8 pr-18 pl-4 text-caption text-graphite sm:px-6">
+        <p className="rounded-card bg-hero px-6 py-7 pr-18 text-caption text-hero-muted sm:px-8">
           {messages.site.footer.before}
-          <a href={UPSTREAM_URL} target="_blank" rel="noreferrer" className={textLinkClassName}>
+          <a
+            href={UPSTREAM_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-hero-ink underline decoration-hero-muted underline-offset-4 hover:decoration-hero-ink"
+          >
             UI Pattern Atlas
           </a>
           {messages.site.footer.after}

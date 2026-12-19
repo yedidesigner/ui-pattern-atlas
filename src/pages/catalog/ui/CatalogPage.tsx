@@ -56,6 +56,7 @@ import { BackToTopButton } from "@/shared/ui/BackToTopButton";
 import { GUIDES } from "@/widgets/situation-guide/model/guides";
 import { FlowList } from "@/widgets/situation-guide/ui/SituationGuide";
 
+import { loadProgress, patternStatus } from "@/pages/game/model/progress";
 import {
   TopicIndex,
   TopicPicker,
@@ -103,16 +104,18 @@ const TAB_COUNTS: Readonly<Record<string, number>> = Object.fromEntries(
   ]),
 );
 
-const GRID_CLASS_NAME = "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3";
+const GRID_CLASS_NAME = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
 interface PatternGridProps {
   readonly label: string;
   readonly patterns: readonly Pattern[];
   readonly query: string;
   readonly returnSearch: string;
+  /** Slugs the player has learned in the game; their cards wear the stamp badge. */
+  readonly learnedSlugs: ReadonlySet<string>;
 }
 
-function PatternGrid({ label, patterns, query, returnSearch }: PatternGridProps) {
+function PatternGrid({ label, patterns, query, returnSearch, learnedSlugs }: PatternGridProps) {
   const locale = useLocale();
   const hasQuery = query.trim() !== "";
   return (
@@ -133,6 +136,7 @@ function PatternGrid({ label, patterns, query, returnSearch }: PatternGridProps)
               query={query}
               matchHint={matchHint}
               returnSearch={returnSearch}
+              learned={learnedSlugs.has(pattern.slug)}
             />
           </li>
         );
@@ -155,13 +159,17 @@ function ReferenceList({
   return (
     <ul
       aria-label={messages.catalog.references}
-      className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
       {references.map(({ topic, entry, href, status }) => {
         const text = roadmapEntryText(topic, entry, locale);
         return (
-          <li key={href} className="border-t border-rule">
-            <Link to={href} state={{ returnSearch }} className="group block py-4">
+          <li key={href}>
+            <Link
+              to={href}
+              state={{ returnSearch }}
+              className="group block h-full rounded-card border-2 border-rule bg-surface p-5 shadow-card transition-all hover:-translate-y-1 hover:border-marker hover:shadow-card-hover motion-reduce:transition-none"
+            >
               <h3 className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-headword font-semibold underline-offset-4 group-hover:underline">
                   <Highlight text={text.title} query={query} />
@@ -380,40 +388,59 @@ export function CatalogPage() {
     : category;
   // The flows tab has no topics, even while searching; it keeps its own flow index.
   const showTopics = !onFlows && (overview !== undefined || topicLinks.length > 0);
+  const [learnedSlugs] = useState<ReadonlySet<string>>(() => {
+    const progress = loadProgress();
+    return new Set(
+      PATTERNS.filter((pattern) => patternStatus(progress, pattern.slug) === "learned").map(
+        (pattern) => pattern.slug,
+      ),
+    );
+  });
 
   return (
     <div className="mx-auto max-w-page px-4 pb-24 sm:px-6">
       <title>{`${messages.site.name} · YEDI UI GAME`}</title>
-      <section className="pt-8 pb-6 sm:pt-12 sm:pb-9">
-        {/* The search box is the page's first visible element; the title stays for screen
-            readers and search engines. */}
-        <h1 ref={headingRef} tabIndex={-1} className="sr-only">
-          {messages.site.name}
-        </h1>
-        <div className="mx-auto max-w-search">
-          <SearchField
-            inputRef={searchInputRef}
-            value={text}
-            onValueChange={(value) => updateParams({ text: value })}
-          />
-          <p className="mt-3 flex flex-wrap items-center justify-center gap-2 text-caption text-graphite">
-            <span>{messages.catalog.suggestionsLabel}</span>
-            {messages.catalog.suggestions.map((suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                onClick={() => updateParams({ text: suggestion, category: "all" })}
-                className="inline-flex min-h-8 items-center rounded-full border border-rule bg-field px-3 text-ink hover:border-rule-strong hover:bg-field-hover"
-              >
-                {suggestion}
-              </button>
-            ))}
+      <section className="relative mt-6 overflow-hidden rounded-card bg-hero px-6 py-10 text-hero-ink shadow-card sm:px-10 sm:py-12">
+        <div
+          aria-hidden="true"
+          className="absolute -top-24 -right-16 size-72 rounded-full bg-marker/50 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-32 left-1/4 size-64 rounded-full bg-accent/40 blur-3xl"
+        />
+        <div className="relative mx-auto max-w-search text-center">
+          <h1 ref={headingRef} tabIndex={-1} className="text-display font-semibold">
+            {messages.site.name}
+          </h1>
+          <p className="mt-3 text-lead text-hero-muted">
+            {messages.game.progress(learnedSlugs.size, PATTERNS.length)}
           </p>
-          {messages.catalog.demoLanguageNote ? (
-            <p className="mt-2 text-center text-caption text-graphite">
-              {messages.catalog.demoLanguageNote}
+          <div className="mt-7 text-left">
+            <SearchField
+              inputRef={searchInputRef}
+              value={text}
+              onValueChange={(value) => updateParams({ text: value })}
+            />
+            <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-caption text-hero-muted">
+              <span>{messages.catalog.suggestionsLabel}</span>
+              {messages.catalog.suggestions.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => updateParams({ text: suggestion, category: "all" })}
+                  className="inline-flex min-h-9 items-center rounded-full border-2 border-hero-muted/40 px-3.5 font-medium text-hero-ink transition-colors hover:border-sunny hover:text-sunny motion-reduce:transition-none"
+                >
+                  {suggestion}
+                </button>
+              ))}
             </p>
-          ) : null}
+            {messages.catalog.demoLanguageNote ? (
+              <p className="mt-2 text-center text-caption text-hero-muted">
+                {messages.catalog.demoLanguageNote}
+              </p>
+            ) : null}
+          </div>
         </div>
       </section>
 
@@ -446,7 +473,7 @@ export function CatalogPage() {
           <nav
             ref={navRef}
             aria-label={messages.nav.browse}
-            className="catalog-navigation sticky top-0 z-10 border-b border-rule bg-paper/95 py-2 backdrop-blur"
+            className="catalog-navigation sticky top-2 z-10 mt-6 rounded-full border-2 border-rule bg-surface/95 px-2 py-1.5 shadow-card backdrop-blur"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <div className="flex min-w-0 max-w-full flex-1 items-center justify-between gap-1">
@@ -540,6 +567,7 @@ export function CatalogPage() {
                       patterns={partialResults}
                       query={text}
                       returnSearch={returnSearch}
+                      learnedSlugs={learnedSlugs}
                     />
                   </div>
                 </section>
@@ -568,14 +596,14 @@ export function CatalogPage() {
                   key={topic.id}
                   id={topicSectionId(topic.id)}
                   aria-labelledby={topicHeadingId(topic.id)}
-                  className="scroll-mt-16 border-b border-rule py-8 last:border-b-0 max-lg:scroll-mt-28 max-sm:scroll-mt-0 max-sm:data-jump-up:scroll-mt-[calc(var(--catalog-navigation-height)+var(--mobile-header-height))]"
+                  className="scroll-mt-24 py-10 max-lg:scroll-mt-32 max-sm:scroll-mt-0 max-sm:data-jump-up:scroll-mt-[calc(var(--catalog-navigation-height)+var(--mobile-header-height))]"
                 >
                   <div className="mb-5 flex items-baseline justify-between gap-4">
                     <div>
                       <h2
                         id={topicHeadingId(topic.id)}
                         tabIndex={-1}
-                        className="text-title font-medium"
+                        className="text-display font-semibold"
                       >
                         {topicName(topic, locale)}
                       </h2>
@@ -589,7 +617,7 @@ export function CatalogPage() {
                           {messages.catalog.comparisonIndex}
                         </Link>
                       )}
-                      <span className="tabular-nums">
+                      <span className="rounded-full bg-field px-3 py-1 font-semibold tabular-nums">
                         {messages.catalog.topicCount(count, topic.kind === "비교")}
                       </span>
                     </div>
@@ -601,6 +629,7 @@ export function CatalogPage() {
                         patterns={patterns}
                         query=""
                         returnSearch={returnSearch}
+                        learnedSlugs={learnedSlugs}
                       />
                     ) : null}
                     {references.length > 0 ? (
@@ -633,6 +662,7 @@ export function CatalogPage() {
                   patterns={results}
                   query={text}
                   returnSearch={returnSearch}
+                  learnedSlugs={learnedSlugs}
                 />
               ) : null}
               {comparisons.length > 0 ? (

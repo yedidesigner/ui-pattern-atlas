@@ -6,7 +6,7 @@ import { useMessages } from "@/shared/i18n/messages";
 import { buttonClassName } from "@/shared/ui/primitives/Button";
 import { navLinkClassName } from "@/shared/ui/primitives/textLink";
 
-const linkClassName = `flex min-h-11 w-full items-center justify-between rounded-control px-3 text-body-sm hover:bg-field aria-[current]:bg-marker aria-[current]:font-medium aria-[current]:text-marker-ink ${navLinkClassName}`;
+const linkClassName = `flex min-h-12 w-full items-center justify-between rounded-full px-4 text-body-sm font-semibold hover:bg-field aria-[current]:bg-marker aria-[current]:text-marker-ink ${navLinkClassName}`;
 
 /**
  * Small-screen site menu: the full topic index, GitHub and the theme. Categories and topics

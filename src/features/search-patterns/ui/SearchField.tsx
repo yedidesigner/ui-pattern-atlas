@@ -50,7 +50,7 @@ export function SearchField({ inputRef, value, onValueChange }: SearchFieldProps
         placeholder={messages.search.placeholder}
         autoComplete="off"
         spellCheck={false}
-        className="h-14 w-full rounded-input border border-rule-strong bg-paper pr-14 pl-12 text-lead text-ink placeholder:text-subtle focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="h-16 w-full rounded-full border-2 border-rule bg-surface pr-14 pl-12 text-lead font-medium text-ink shadow-card placeholder:text-subtle focus:border-marker focus:ring-2 focus:ring-marker/40 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button

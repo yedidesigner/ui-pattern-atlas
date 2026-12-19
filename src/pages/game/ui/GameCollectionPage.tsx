@@ -13,7 +13,6 @@ import { ThumbnailFrame } from "@/entities/pattern/ui/ThumbnailFrame";
 import { useLocale } from "@/shared/i18n/locale";
 import { useMessages } from "@/shared/i18n/messages";
 import { Button } from "@/shared/ui/primitives/Button";
-import { navLinkClassName } from "@/shared/ui/primitives/textLink";
 
 import {
   learnedCount,
@@ -21,7 +20,12 @@ import {
   patternStatus,
   type PatternStatus,
 } from "@/pages/game/model/progress";
-import { GamePageShell, GameProgressBar, StatusBadge } from "@/pages/game/ui/GameChrome";
+import {
+  GamePageHeader,
+  GamePageShell,
+  GameProgressBar,
+  StatusBadge,
+} from "@/pages/game/ui/GameChrome";
 
 const PAGE_SIZE = 60;
 
@@ -43,18 +47,15 @@ export function GameCollectionPage() {
   );
 
   const selectClassName =
-    "min-h-11 rounded-input border border-rule bg-paper px-3 text-body-sm text-ink";
+    "min-h-12 rounded-full border-2 border-rule bg-surface px-4 text-body-sm font-medium text-ink shadow-card";
 
   return (
     <GamePageShell title={messages.game.collection}>
-      <Link to="/game" className={`text-caption ${navLinkClassName}`}>
-        ← {messages.game.backHome}
-      </Link>
-      <h1 className="mt-4 text-display font-semibold">{messages.game.collection}</h1>
-      <p className="mt-3 text-lead text-graphite">
-        {messages.game.progress(learned, PATTERNS.length)}
-      </p>
-      <div className="mt-4 max-w-xl">
+      <GamePageHeader
+        title={messages.game.collection}
+        lead={messages.game.progress(learned, PATTERNS.length)}
+      />
+      <div className="mt-5 max-w-xl">
         <GameProgressBar
           value={learned}
           total={PATTERNS.length}
@@ -98,7 +99,7 @@ export function GameCollectionPage() {
         </select>
       </div>
 
-      <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filtered.slice(0, visible).map((entry) => {
           const pattern = localizePattern(entry, locale);
           const secondary = patternSecondaryName(pattern, locale);
@@ -106,12 +107,22 @@ export function GameCollectionPage() {
             <li key={pattern.slug}>
               <Link
                 to={patternPath(pattern)}
-                className="group flex h-full flex-col overflow-hidden rounded-surface border border-rule transition-colors hover:border-rule-strong motion-reduce:transition-none"
+                className="group relative flex h-full flex-col overflow-hidden rounded-card border-2 border-rule bg-surface p-2.5 shadow-card transition-all hover:-translate-y-1.5 hover:border-marker hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
-                <ThumbnailFrame load={pattern.loadThumbnail} />
-                <div className="flex-1 border-t border-rule px-4 pt-3.5 pb-4">
+                <span className="relative block overflow-hidden rounded-surface">
+                  <ThumbnailFrame load={pattern.loadThumbnail} />
+                  {patternStatus(progress, pattern.slug) === "learned" ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-2.5 right-2.5 flex size-9 -rotate-6 items-center justify-center rounded-full bg-mint text-headword font-semibold text-mint-ink shadow-card"
+                    >
+                      ✓
+                    </span>
+                  ) : null}
+                </span>
+                <div className="flex-1 px-2.5 pt-3.5 pb-2.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="text-headword font-semibold group-hover:underline">
+                    <h2 className="text-headword font-semibold group-hover:text-marker">
                       {patternHeadword(pattern, locale)}
                       {secondary ? (
                         <span className="ml-2 text-caption font-normal text-graphite">

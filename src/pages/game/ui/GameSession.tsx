@@ -32,6 +32,7 @@ import {
   situationQuestion,
   type GameMode,
 } from "@/pages/game/model/questions";
+import { GameBadge, GameProgressBar } from "@/pages/game/ui/GameChrome";
 
 interface Question {
   readonly pattern: Pattern;
@@ -174,13 +175,19 @@ export function GameSession({ mode, candidateSlugs, seed, onRestart }: GameSessi
   }
 
   if (session.status === "loading") {
-    return <p className="py-16 text-body text-graphite">{messages.game.loading}</p>;
+    return (
+      <div className="mx-auto max-w-3xl rounded-card border-2 border-rule bg-surface p-10 text-center shadow-card">
+        <p className="animate-pulse text-headword font-semibold text-graphite motion-reduce:animate-none">
+          {messages.game.loading}…
+        </p>
+      </div>
+    );
   }
   if (session.status === "error" || session.questions.length === 0) {
     return (
-      <div className="py-16">
-        <p className="text-body text-graphite">{messages.game.loadFailed}</p>
-        <Button variant="primary" className="mt-4 min-h-11" onClick={onRestart}>
+      <div className="mx-auto max-w-3xl rounded-card border-2 border-rule bg-surface p-10 text-center shadow-card">
+        <p className="text-headword font-semibold">{messages.game.loadFailed}</p>
+        <Button variant="primary" className="mt-6 min-h-12" onClick={onRestart}>
           {messages.game.retry}
         </Button>
       </div>
@@ -188,24 +195,41 @@ export function GameSession({ mode, candidateSlugs, seed, onRestart }: GameSessi
   }
   if (finished || !question) {
     return (
-      <section className="mx-auto max-w-xl py-12 text-center">
-        <h2 className="text-title font-medium">{messages.game.resultTitle}</h2>
-        <p className="mt-3 text-lead text-graphite">
-          {messages.game.resultBody(correctCount, session.questions.length, xpEarned)}
-        </p>
-        <p className="mt-2 text-caption text-graphite">
-          {messages.game.xp(progress.xp)} · {messages.game.streak(progress.streak.count)}
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button variant="primary" className="min-h-11" onClick={onRestart}>
-            {messages.game.playAgain}
-          </Button>
-          <Link to="/game" className={`${buttonClassName("quiet")} min-h-11`}>
-            {messages.game.backHome}
-          </Link>
-          <Link to="/game/collection" className={`${buttonClassName("quiet")} min-h-11`}>
-            {messages.game.collection}
-          </Link>
+      <section className="relative mx-auto max-w-xl overflow-hidden rounded-card bg-hero px-6 py-12 text-center text-hero-ink shadow-card">
+        <div
+          aria-hidden="true"
+          className="absolute -top-20 left-1/2 size-56 -translate-x-1/2 rounded-full bg-sunny/40 blur-3xl"
+        />
+        <div className="relative animate-pop motion-reduce:animate-none">
+          <p aria-hidden="true" className="text-hero">
+            ★
+          </p>
+          <h2 className="mt-2 text-display font-semibold">{messages.game.resultTitle}</h2>
+          <p className="mt-3 text-lead text-hero-muted">
+            {messages.game.resultBody(correctCount, session.questions.length, xpEarned)}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <GameBadge tone="sunny">+{xpEarned} XP</GameBadge>
+            <GameBadge tone="hero">{messages.game.xp(progress.xp)}</GameBadge>
+            <GameBadge tone="hero">{messages.game.streak(progress.streak.count)}</GameBadge>
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button variant="accent" className="min-h-12" onClick={onRestart}>
+              ▶ {messages.game.playAgain}
+            </Button>
+            <Link
+              to="/game"
+              className="inline-flex min-h-12 items-center rounded-full border-2 border-hero-muted/50 px-5 text-caption font-semibold text-hero-ink transition-colors hover:border-hero-ink motion-reduce:transition-none"
+            >
+              {messages.game.backHome}
+            </Link>
+            <Link
+              to="/game/collection"
+              className="inline-flex min-h-12 items-center rounded-full border-2 border-hero-muted/50 px-5 text-caption font-semibold text-hero-ink transition-colors hover:border-hero-ink motion-reduce:transition-none"
+            >
+              {messages.game.collection}
+            </Link>
+          </div>
         </div>
       </section>
     );
@@ -216,111 +240,189 @@ export function GameSession({ mode, candidateSlugs, seed, onRestart }: GameSessi
     (alias) => alias !== question.pattern.nameKo && alias !== question.pattern.name,
   );
   const Preview = preview?.slug === question.pattern.slug ? preview.Preview : null;
+  const wasCorrect = selected === question.pattern.slug;
 
   return (
     <section className="mx-auto max-w-3xl">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-graphite">
-        <span>{messages.game.question(index + 1, session.questions.length)}</span>
-        {combo >= 2 ? (
-          <span className="rounded-tag bg-marker px-1.5 py-0.5 font-medium text-marker-ink">
-            {messages.game.combo(combo)}
+      {/* Session HUD: stage dots, combo flame and XP. */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="rounded-full bg-hero px-4 py-1.5 text-caption font-semibold text-hero-ink tabular-nums">
+          {messages.game.question(index + 1, session.questions.length)}
+        </span>
+        <span aria-hidden="true" className="flex items-center gap-1.5">
+          {session.questions.map((entry, dotIndex) => (
+            <span
+              key={entry.pattern.slug}
+              className={`size-2.5 rounded-full ${
+                dotIndex < index
+                  ? "bg-mint"
+                  : dotIndex === index
+                    ? "size-3.5 bg-sunny ring-2 ring-sunny/40"
+                    : "bg-rule-strong/50"
+              }`}
+            />
+          ))}
+        </span>
+        <span className="flex items-center gap-2">
+          {combo >= 2 ? (
+            <span className="animate-pop rounded-full bg-accent px-3 py-1.5 text-caption font-semibold text-accent-ink motion-reduce:animate-none">
+              {messages.game.combo(combo)}
+            </span>
+          ) : null}
+          <span className="rounded-full bg-sunny px-3 py-1.5 text-caption font-semibold text-sunny-ink tabular-nums">
+            {messages.game.xp(progress.xp)}
           </span>
-        ) : null}
-        <span>{messages.game.xp(progress.xp)}</span>
+        </span>
+      </div>
+      <div className="mt-4">
+        <GameProgressBar
+          value={index + (explained ? 1 : 0)}
+          total={session.questions.length}
+          label={messages.game.question(index + 1, session.questions.length)}
+          tone="sunny"
+        />
       </div>
 
-      <h2 className="mt-6 text-title font-medium">{question.prompt}</h2>
-
-      <div className="group mx-auto mt-6 max-w-md overflow-hidden rounded-surface border border-rule">
-        <ThumbnailFrame load={question.pattern.loadThumbnail} />
-      </div>
-
-      {!explained && !hintUsed ? (
-        <div className="mt-4 text-center">
-          <Button className="min-h-11" onClick={() => setHintUsed(true)}>
-            {messages.game.hint}
-          </Button>
+      {/* Question card. */}
+      <div
+        key={question.pattern.slug}
+        className="mt-6 animate-rise rounded-card border-2 border-rule bg-surface p-6 shadow-card motion-reduce:animate-none sm:p-8"
+      >
+        <h2 className="text-title font-semibold">{question.prompt}</h2>
+        <div className="group relative mx-auto mt-6 max-w-md overflow-hidden rounded-surface border-2 border-rule">
+          <ThumbnailFrame load={question.pattern.loadThumbnail} />
         </div>
-      ) : null}
-      {hintUsed && !explained ? (
-        <p className="mt-4 text-center text-body-sm text-graphite">
-          {messages.game.hintCategory(categoryName(question.pattern.category, locale))}
-          {hintAlias ? ` · ${hintAlias}` : ""}
-        </p>
-      ) : null}
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2" role="group" aria-label={question.prompt}>
-        {question.choices.map((choice, choiceIndex) => {
-          const isAnswer = choice.slug === question.pattern.slug;
-          const isSelected = choice.slug === selected;
-          const stateClass = !explained
-            ? "border-rule hover:border-rule-strong hover:bg-field"
-            : isAnswer
-              ? "border-positive bg-field"
-              : isSelected
-                ? "border-negative bg-field"
-                : "border-rule opacity-60";
-          const secondary = patternSecondaryName(choice, locale);
-          return (
-            <button
-              key={choice.slug}
-              type="button"
-              disabled={explained}
-              onClick={() => answer(choice.slug)}
-              className={`min-h-14 rounded-surface border px-4 py-3 text-left transition-colors motion-reduce:transition-none ${stateClass}`}
-            >
-              <span className="mr-2 text-micro text-graphite">{choiceIndex + 1}</span>
-              <span className="text-body font-medium">{patternHeadword(choice, locale)}</span>
-              {secondary ? (
-                <span className="ml-2 text-caption text-graphite">{secondary}</span>
-              ) : null}
-              {explained && isAnswer ? (
-                <span className="ml-2 text-caption font-medium text-positive">✓</span>
-              ) : null}
-              {explained && isSelected && !isAnswer ? (
-                <span className="ml-2 text-caption font-medium text-negative">✕</span>
-              ) : null}
-            </button>
-          );
-        })}
+        {!explained && !hintUsed ? (
+          <div className="mt-5 text-center">
+            <Button className="min-h-11" onClick={() => setHintUsed(true)}>
+              {messages.game.hint}
+            </Button>
+          </div>
+        ) : null}
+        {hintUsed && !explained ? (
+          <p className="mx-auto mt-5 w-fit rounded-full bg-field px-4 py-2 text-center text-body-sm font-medium">
+            {messages.game.hintCategory(categoryName(question.pattern.category, locale))}
+            {hintAlias ? ` · ${hintAlias}` : ""}
+          </p>
+        ) : null}
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-2" role="group" aria-label={question.prompt}>
+          {question.choices.map((choice, choiceIndex) => {
+            const isAnswer = choice.slug === question.pattern.slug;
+            const isSelected = choice.slug === selected;
+            const stateClass = !explained
+              ? "border-rule bg-paper shadow-card hover:-translate-y-1 hover:border-marker hover:shadow-card-hover active:translate-y-0"
+              : isAnswer
+                ? "animate-pop border-mint bg-mint text-mint-ink shadow-card motion-reduce:animate-none"
+                : isSelected
+                  ? "animate-shake border-negative bg-negative text-marker-ink motion-reduce:animate-none"
+                  : "border-rule bg-paper opacity-50";
+            const badgeClass = !explained
+              ? "bg-field text-graphite"
+              : isAnswer
+                ? "bg-mint-ink text-mint"
+                : isSelected
+                  ? "bg-marker-ink text-negative"
+                  : "bg-field text-graphite";
+            const secondary = patternSecondaryName(choice, locale);
+            return (
+              <button
+                key={choice.slug}
+                type="button"
+                disabled={explained}
+                onClick={() => answer(choice.slug)}
+                className={`flex min-h-16 items-center gap-3 rounded-surface border-2 px-4 py-3 text-left transition-all motion-reduce:transition-none ${stateClass}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-full text-caption font-semibold ${badgeClass}`}
+                >
+                  {explained && isAnswer ? "✓" : explained && isSelected ? "✕" : choiceIndex + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-body font-semibold">
+                    {patternHeadword(choice, locale)}
+                  </span>
+                  {secondary ? (
+                    <span
+                      className={`block text-caption ${
+                        explained && (isAnswer || isSelected) ? "opacity-80" : "text-graphite"
+                      }`}
+                    >
+                      {secondary}
+                    </span>
+                  ) : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div aria-live="polite">
         {explained ? (
-          <div className="mt-8 border-t border-rule pt-6">
-            <p
-              className={`text-headword font-semibold ${
-                selected === question.pattern.slug ? "text-positive" : "text-negative"
-              }`}
-            >
-              {selected === question.pattern.slug
-                ? messages.game.correct
-                : messages.game.wrong(answerName)}
-            </p>
-            <p className="mt-2 text-body text-ink/80">{question.pattern.summary}</p>
+          <div className="mt-6 animate-rise rounded-card border-2 border-rule bg-surface p-6 shadow-card motion-reduce:animate-none sm:p-8">
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                aria-hidden="true"
+                className={`flex size-12 items-center justify-center rounded-full text-headword font-semibold ${
+                  wasCorrect ? "bg-mint text-mint-ink" : "bg-negative text-marker-ink"
+                }`}
+              >
+                {wasCorrect ? "✓" : "✕"}
+              </span>
+              <p
+                className={`text-title font-semibold ${
+                  wasCorrect ? "text-positive" : "text-negative"
+                }`}
+              >
+                {wasCorrect ? messages.game.correct : messages.game.wrong(answerName)}
+              </p>
+              {wasCorrect ? (
+                <GameBadge tone="sunny">
+                  +{xpForAnswer(Math.max(combo - 1, 0), hintUsed)} XP
+                </GameBadge>
+              ) : null}
+            </div>
+            <p className="mt-4 text-body text-ink/80">{question.pattern.summary}</p>
 
             {Preview ? (
-              <div className="mt-6">
+              <div className="mt-6 overflow-hidden rounded-surface border-2 border-rule">
                 <PreviewStage>
                   <Preview />
                 </PreviewStage>
               </div>
             ) : null}
 
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <div>
-                <h3 className="text-body font-medium text-positive">{messages.game.whenToUse}</h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-ink/80">
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-surface border-2 border-mint/50 bg-field/60 p-5">
+                <h3 className="flex items-center gap-2 text-body font-semibold text-positive">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-6 items-center justify-center rounded-full bg-mint text-micro text-mint-ink"
+                  >
+                    ✓
+                  </span>
+                  {messages.game.whenToUse}
+                </h3>
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-body-sm text-ink/80">
                   {question.guide.whenToUse.map((line) => (
                     <li key={line}>{line}</li>
                   ))}
                 </ul>
               </div>
-              <div>
-                <h3 className="text-body font-medium text-negative">
+              <div className="rounded-surface border-2 border-negative/40 bg-field/60 p-5">
+                <h3 className="flex items-center gap-2 text-body font-semibold text-negative">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-6 items-center justify-center rounded-full bg-negative text-micro text-marker-ink"
+                  >
+                    ✕
+                  </span>
                   {messages.game.whenNotToUse}
                 </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-ink/80">
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-body-sm text-ink/80">
                   {question.guide.whenNotToUse.map((line) => (
                     <li key={line}>{line}</li>
                   ))}
@@ -330,11 +432,15 @@ export function GameSession({ mode, candidateSlugs, seed, onRestart }: GameSessi
 
             {question.guide.alternatives.length > 0 ? (
               <div className="mt-6">
-                <h3 className="text-body font-medium">{messages.game.alternatives}</h3>
-                <ul className="mt-2 space-y-1 text-body-sm text-ink/80">
+                <h3 className="text-body font-semibold">{messages.game.alternatives}</h3>
+                <ul className="mt-3 grid gap-2">
                   {question.guide.alternatives.map((alternative) => (
-                    <li key={alternative.name}>
-                      <span className="font-medium">{alternative.name}</span> — {alternative.reason}
+                    <li
+                      key={alternative.name}
+                      className="rounded-surface border-2 border-rule bg-paper px-4 py-3 text-body-sm text-ink/80"
+                    >
+                      <span className="font-semibold text-ink">{alternative.name}</span> —{" "}
+                      {alternative.reason}
                     </li>
                   ))}
                 </ul>
@@ -345,10 +451,11 @@ export function GameSession({ mode, candidateSlugs, seed, onRestart }: GameSessi
               <button
                 ref={nextButtonRef}
                 type="button"
-                className={`${buttonClassName("primary")} min-h-11`}
+                className={`${buttonClassName("primary")} min-h-12 px-8 text-headword`}
                 onClick={next}
               >
-                {index + 1 >= session.questions.length ? messages.game.finish : messages.game.next}
+                {index + 1 >= session.questions.length ? messages.game.finish : messages.game.next}{" "}
+                →
               </button>
               <Link to={patternPath(question.pattern)} className={textLinkClassName}>
                 {messages.game.viewDetail}

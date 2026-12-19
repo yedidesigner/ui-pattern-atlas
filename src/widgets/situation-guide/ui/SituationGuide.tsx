@@ -142,15 +142,16 @@ export function FlowList({
 }) {
   const messages = useMessages();
   return (
-    <ul aria-label={label} className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul aria-label={label} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {guides.map((guide) => {
         const copy = messages[guide.messages];
         return (
-          <li key={guide.path} className="border-t border-rule py-4">
+          <li
+            key={guide.path}
+            className="rounded-card border-2 border-rule bg-surface p-5 shadow-card transition-all hover:-translate-y-1 hover:border-marker hover:shadow-card-hover motion-reduce:transition-none"
+          >
             <Link to={guide.path} className="group block">
-              <h3 className="text-headword font-semibold underline-offset-4 group-hover:underline">
-                {copy.entry}
-              </h3>
+              <h3 className="text-headword font-semibold group-hover:text-marker">{copy.entry}</h3>
               <p className="mt-1 text-body-sm text-ink/80">{copy.title}</p>
             </Link>
             <FlowSteps steps={copy.steps} className="mt-2" />

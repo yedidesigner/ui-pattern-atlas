@@ -38,7 +38,7 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 describe("home page", () => {
   it("opens on the pattern game, with the catalog one nav step away", async () => {
     renderAt("/");
-    expect(await screen.findByRole("heading", { level: 1, name: "패턴 게임" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /UI 패턴,\s*게임으로 외우기/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "YEDI UI GAME" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "패턴 도감" })).toHaveAttribute("href", "/patterns");
   });

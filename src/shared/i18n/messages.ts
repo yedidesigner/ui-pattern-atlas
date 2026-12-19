@@ -1830,6 +1830,7 @@ const ko = {
     references: "로드맵과 비교 항목",
     comparisonGuides: "비교 가이드",
     demo: "데모",
+    learnedStamp: "학습 완료",
     /** Shown only where the demos are in another language than the page. */
     demoLanguageNote: null as string | null,
   },
@@ -1911,7 +1912,13 @@ const ko = {
   game: {
     title: "패턴 게임",
     lead: "상황을 보고 알맞은 UI 패턴을 골라 보세요. 630개 항목을 전부 공부할 때까지 도감이 채워져요.",
+    heroBadge: "630 패턴 퀘스트",
+    heroTitle: "UI 패턴,\n게임으로 외우기",
     today: "오늘의 10문제",
+    todayBody: "하루 10문제면 충분해요. 틀린 패턴은 오답노트에서 다시 만나요.",
+    modePick: "어떻게 플레이할까요?",
+    worldsBody: "8개 월드를 순서대로 깨거나, 원하는 카테고리부터 골라 플레이하세요.",
+    level: (value: number) => `Lv.${value}`,
     start: "게임 시작",
     modeSituation: "상황 → 패턴 고르기",
     modeSituationBody: "사용 상황을 읽고 알맞은 패턴을 선택해요.",
@@ -3846,6 +3853,7 @@ const en: Messages = {
     references: "Roadmap and comparison entries",
     comparisonGuides: "Comparison guides",
     demo: "Demo",
+    learnedStamp: "Learned",
     demoLanguageNote: "Thumbnails and demos show Korean UI copy.",
   },
   entryStatus: {
@@ -3926,7 +3934,13 @@ const en: Messages = {
   game: {
     title: "Pattern game",
     lead: "Read the situation and pick the UI pattern that fits. Your collection fills up until all 630 entries are learned.",
+    heroBadge: "The 630-pattern quest",
+    heroTitle: "Learn UI patterns\nby playing",
     today: "Today's 10 questions",
+    todayBody: "Ten questions a day is plenty. Missed patterns come back in your review notes.",
+    modePick: "How do you want to play?",
+    worldsBody: "Clear the eight worlds in order, or jump straight to a category.",
+    level: (value: number) => `Lv.${value}`,
     start: "Start game",
     modeSituation: "Situation → pick the pattern",
     modeSituationBody: "Read a use situation and choose the pattern that fits.",

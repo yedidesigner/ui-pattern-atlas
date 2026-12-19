@@ -3,11 +3,10 @@ import { Link, useSearchParams } from "react-router";
 
 import { useMessages } from "@/shared/i18n/messages";
 import { buttonClassName } from "@/shared/ui/primitives/Button";
-import { navLinkClassName } from "@/shared/ui/primitives/textLink";
 
 import { dueReviewSlugs, loadProgress } from "@/pages/game/model/progress";
 import type { GameMode } from "@/pages/game/model/questions";
-import { GamePageShell } from "@/pages/game/ui/GameChrome";
+import { GamePageHeader, GamePageShell } from "@/pages/game/ui/GameChrome";
 import { GameSession } from "@/pages/game/ui/GameSession";
 
 export function GameReviewPage() {
@@ -19,20 +18,22 @@ export function GameReviewPage() {
 
   return (
     <GamePageShell title={messages.game.review}>
-      <Link to="/game" className={`text-caption ${navLinkClassName}`}>
-        ← {messages.game.backHome}
-      </Link>
-      <h1 className="mt-4 text-display font-semibold">{messages.game.review}</h1>
+      <GamePageHeader
+        title={messages.game.review}
+        lead={due.length === 0 ? undefined : messages.game.reviewDue(due.length)}
+      />
       {due.length === 0 ? (
-        <div className="mt-8">
-          <p className="text-lead text-graphite">{messages.game.reviewEmpty}</p>
-          <Link to="/game/play" className={`${buttonClassName("primary")} mt-6 min-h-11`}>
-            {messages.game.start}
+        <div className="mt-8 rounded-card border-2 border-rule bg-surface p-10 text-center shadow-card">
+          <p aria-hidden="true" className="text-hero text-mint">
+            ✓
+          </p>
+          <p className="mt-3 text-lead text-graphite">{messages.game.reviewEmpty}</p>
+          <Link to="/game/play" className={`${buttonClassName("primary")} mt-6 min-h-12`}>
+            ▶ {messages.game.start}
           </Link>
         </div>
       ) : (
         <>
-          <p className="mt-3 text-lead text-graphite">{messages.game.reviewDue(due.length)}</p>
           <div className="mt-8">
             <GameSession
               key={`${mode}-${round}`}

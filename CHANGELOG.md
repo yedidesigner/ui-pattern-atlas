@@ -13,6 +13,11 @@ version's section below ([`release.yml`](.github/workflows/release.yml)).
 - The site is now YEDI UI GAME, game-first: the home page is the pattern game, the
   catalog moved to `/patterns`, and the chrome uses a navy-and-violet palette. Pattern
   data and previews remain based on UI Pattern Atlas (MIT License), credited in the footer.
+- A bold game redesign of the whole chrome: a deep-indigo quest hero with a progress
+  ring on the home page, stage-node world cards, chunky pressable buttons, a floating
+  pill header with live progress, collection cards with learned stamp badges (also on
+  `/patterns`), and animated correct/wrong feedback in play. New OG images and icons
+  match the branding. Pattern previews themselves are unchanged.
 - Situation questions in the pattern game now read as grammatical situation clauses:
   question-friendly guide lines are preferred, and entries without one use hand-written
   situation cores.
